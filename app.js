@@ -84,6 +84,7 @@ function networkBackground(){
 
   function frame(){
     ctx.clearRect(0, 0, w, h);
+    if(document.documentElement.dataset.theme === 'minimal'){ raf = null; return; }
     const col = accent();
     for(const n of nodes){
       n.x += n.vx; n.y += n.vy;
@@ -114,6 +115,7 @@ function networkBackground(){
   size();
   frame();
   window.addEventListener('resize', size);
+  window.addEventListener('bkos:theme', () => { if(!raf && !document.hidden && !document.body.classList.contains('no-fx')) frame(); });
   document.addEventListener('visibilitychange', () => {
     if(document.hidden){ cancelAnimationFrame(raf); raf = null; }
     else if(!raf && !document.body.classList.contains('no-fx')) frame();
@@ -518,7 +520,7 @@ function terminalApp(){
         if(c === 'ping')  return ping(args[0]);
         if(c === 'echo')  return say(esc(args.join(' ')));
         if(c === 'theme') return applyTheme(args[0]) ? say(`thème <b>${esc(args[0])}</b> appliqué`) :
-                                 say(`<span class="err">thèmes : cyber · aurora · solar · light</span>`);
+                                 say(`<span class="err">thèmes : ${THEMES.map(t => t.id).join(' · ')}</span>`);
         if(c === 'jeu' || c === 'invaders'){ say('🎮 lancement de Space Invaders…'); return WM.launch('invaders'); }
         if(c === 'open'){
           const alias = { p4: 'puissance4', puissance4: 'puissance4', ip: 'subnet', subnet: 'subnet',
@@ -1069,16 +1071,17 @@ const contactApp = () => ({
 });
 
 const THEMES = [
+  { id: 'minimal', name: 'Minimal', sw: ['#2ee6b6','#ededef','#a1a1aa','#0c0d10'] },
   { id: 'cyber',  name: 'Cyber',  sw: ['#2ee6b6','#8b6cff','#4d9dff','#06080f'] },
   { id: 'aurora', name: 'Aurora', sw: ['#41e5ff','#b06bff','#ff5fa8','#080614'] },
   { id: 'solar',  name: 'Solar',  sw: ['#ffb340','#ff7a5c','#ffd166','#0d0704'] },
   { id: 'light',  name: 'Clair',  sw: ['#00654f','#5a30c4','#1a5dbc','#eef1f8'] }
 ];
 
-function applyTheme(id){
+function applyTheme(id, remember = true){
   if(!THEMES.some(t => t.id === id)) return false;
   document.documentElement.dataset.theme = id;
-  store.set('theme', id);
+  if(remember) store.set('theme.choisi', id);
   window.dispatchEvent(new CustomEvent('bkos:theme', { detail: id }));
   const meta = document.querySelector('meta[name="theme-color"]');
   if(meta) meta.content = THEMES.find(t => t.id === id).sw[3];
@@ -1286,8 +1289,7 @@ function konami(){
 }
 
 function restorePrefs(){
-  const t = store.get('theme', 'cyber');
-  applyTheme(t);
+  if(!applyTheme(store.get('theme.choisi', 'minimal'), false)) applyTheme('minimal', false);
   if(store.get('fx', true) === false) document.body.classList.add('no-fx');
 }
 
