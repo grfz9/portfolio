@@ -34,7 +34,9 @@
 <noscript><style>
   /* sans JavaScript : tout le contenu reste lisible */
   .reveal,.stagger > *{opacity:1!important;transform:none!important;}
-  .meter-bar i{width:var(--nojs,60%);}
+  .meter-bar i{width:calc(var(--fill,60) * 1%);}
+  .meter{--v:var(--fill,60);}
+  .marquee-track{animation:none;flex-wrap:wrap;width:auto;justify-content:center;}
   #boot,.dock{display:none!important;}
 </style></noscript>
 <script data-goatcounter="https://grfz9.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -57,6 +59,7 @@
 
 <!-- ============ Barre de navigation ============ -->
 <header class="topbar">
+  <div class="scroll-progress" aria-hidden="true"><i id="scroll-bar"></i></div>
   <nav class="wrap">
     <a href="#top" class="logo"><span class="blk">BK</span>Kaamouchi<span class="dim">/OS</span></a>
     <div class="navlinks">
@@ -67,6 +70,9 @@
       <a href="#contact">contact</a>
     </div>
     <div class="nav-right">
+      <button class="cmdk-btn" type="button" data-cmdk aria-label="Ouvrir la palette de commandes" aria-keyshortcuts="Control+K Meta+K">
+        <span class="cmdk-ico" aria-hidden="true">⌕</span><span class="cmdk-label">Rechercher</span><kbd class="cmdk-kbd">Ctrl K</kbd>
+      </button>
       <button class="icon-btn" data-app="terminal" title="Ouvrir le terminal (touche T)" aria-label="Ouvrir le terminal">▶_</button>
       <button class="icon-btn" data-app="settings" title="Thèmes &amp; effets" aria-label="Thèmes et effets">◐</button>
       <a class="btn btn-ghost btn-mini" href="CV_Billal_KAAMOUCHI.pdf" target="_blank" rel="noopener">CV ↗</a>
@@ -77,16 +83,16 @@
 <!-- ============ Hero ============ -->
 <section class="hero wrap" id="top">
   <div class="hero-grid">
-    <div>
+    <div class="hero-main">
       <div class="badge reveal"><span class="dot"></span> Disponible — stage de 8 semaines dès janvier 2027</div>
-      <h1 class="reveal">Billal<br><span class="grad-text">Kaamouchi</span></h1>
+      <h1 class="hero-title reveal"><span class="ht-line">Billal</span><span class="ht-line grad-text">Kaamouchi</span></h1>
       <div class="role reveal"><span id="roletext"></span><span class="caret">&nbsp;</span></div>
       <p class="lede reveal">
         Étudiant en <strong>BTS SIO — option SISR</strong>. Je conçois, configure et sécurise
         des infrastructures réseau : de l'adressage IP à l'Active Directory, jusqu'aux bases du pentest.
       </p>
       <div class="cta-row reveal">
-        <a class="btn btn-primary" href="#contact">Me contacter</a>
+        <a class="btn btn-primary" href="#contact">Me contacter <span class="btn-arrow" aria-hidden="true">→</span></a>
         <a class="btn btn-ghost" href="CV_Billal_KAAMOUCHI.pdf" target="_blank" rel="noopener">📄 CV (PDF)</a>
       </div>
       <div class="stats reveal stagger">
@@ -95,16 +101,19 @@
         <div class="stat" style="--sc:var(--c3)"><b data-count="3">0</b><span>langues parlées</span></div>
         <div class="stat" style="--sc:var(--c4)"><b data-count="4">0</b><span>projets réalisés</span></div>
       </div>
+      <button class="hint-k reveal" type="button" data-cmdk>astuce : <kbd class="cmdk-kbd">Ctrl K</kbd> pour tout explorer au clavier</button>
     </div>
 
-    <div class="hero-card reveal">
-      <div class="hc-bar">
-        <span class="d" style="background:#ff5f56"></span>
-        <span class="d" style="background:#ffbd2e"></span>
-        <span class="d" style="background:#27c93f"></span>
-        <span class="t">profil.json</span>
-      </div>
-<pre>{
+    <div class="hero-side reveal">
+      <div class="hero-card" id="hero-card">
+        <div class="hc-bar">
+          <span class="d" style="background:#ff5f56"></span>
+          <span class="d" style="background:#ffbd2e"></span>
+          <span class="d" style="background:#27c93f"></span>
+          <span class="t">~/billal/profil.json</span>
+          <span class="hc-live"><i></i>en ligne</span>
+        </div>
+<pre class="hc-code">{
   <span class="k">"nom"</span>: <span class="s">"Billal Kaamouchi"</span>,
   <span class="k">"formation"</span>: <span class="s">"BTS SIO · SISR"</span>,
   <span class="k">"lieu"</span>: <span class="s">"Sevran (93) · IDF"</span>,
@@ -116,11 +125,26 @@
   <span class="k">"mobilite"</span>: <span class="s">"permis B + véhicule"</span>,
   <span class="k">"statut"</span>: <span class="s">"en recherche de stage"</span>
 }
-<span class="c">// astuce : appuyez sur T pour ouvrir le
-// terminal — il cache deux ou trois choses.</span></pre>
+<span class="c">// astuce : appuyez sur T pour ouvrir le</span>
+<span class="c">// terminal — il cache deux ou trois choses.</span></pre>
+      </div>
+      <div class="hero-meta">
+        <span class="meta-chip"><i aria-hidden="true">📍</i>Sevran (93)</span>
+        <span class="meta-chip"><i aria-hidden="true">🕒</i><span><b id="clock">--:--</b> à Paris</span></span>
+        <span class="meta-chip meta-ok"><i class="pulse-dot" aria-hidden="true"></i>janvier 2027</span>
+      </div>
     </div>
   </div>
 </section>
+
+<!-- ============ Bandeau d'outils ============ -->
+<div class="marquee" role="region" aria-label="Outils et technologies que j'utilise">
+  <ul class="marquee-track">
+    <li>Windows Server</li><li>Active Directory</li><li>Linux</li><li>Cisco Packet Tracer</li>
+    <li>TCP/IP</li><li>VLAN</li><li>DHCP / DNS</li><li>VirtualBox</li><li>TryHackMe</li>
+    <li>Pare-feu</li><li>Java</li><li>SQL</li><li>Git</li><li>Python</li><li>BIOS / UEFI</li>
+  </ul>
+</div>
 
 <!-- ============ Compétences ============ -->
 <section class="band wrap" id="competences">
@@ -129,97 +153,129 @@
     <h2 class="section-title">Ce que je sais faire</h2>
     <p class="section-sub">Quatre domaines, travaillés en cours, en labo virtuel et en autoformation.</p>
   </div>
-  <div class="skills-grid stagger reveal">
+  <div class="skills-grid bento stagger reveal">
 
-    <article class="card skill-card" style="--ac:var(--c1)">
+    <article class="card skill-card bento-wide" style="--ac:var(--c1)">
       <div class="sk-head">
+        <span class="sk-num" aria-hidden="true">01</span>
         <div class="sk-ico" aria-hidden="true">🖧</div>
         <div><h3>Systèmes &amp; Réseaux</h3><div class="sk-sub">cœur de métier SISR</div></div>
       </div>
-      <div class="meter">
+      <div class="sk-body">
+        <div class="sk-meters">
+      <div class="meter" style="--fill:75">
         <div class="meter-row"><span>Windows Server / AD</span><b>75%</b></div>
         <div class="meter-bar"><i data-fill="75"></i></div>
       </div>
-      <div class="meter">
+      <div class="meter" style="--fill:85">
         <div class="meter-row"><span>TCP/IP &amp; adressage</span><b>85%</b></div>
         <div class="meter-bar"><i data-fill="85"></i></div>
       </div>
-      <div class="meter">
+      <div class="meter" style="--fill:65">
         <div class="meter-row"><span>Linux</span><b>65%</b></div>
         <div class="meter-bar"><i data-fill="65"></i></div>
       </div>
+        </div>
+        <div class="sk-side">
+          <div class="sk-label">Outils &amp; notions</div>
       <div class="pill-row">
         <span class="pill">Windows Server</span><span class="pill">Linux</span><span class="pill">TCP/IP</span>
         <span class="pill">VLAN</span><span class="pill">DHCP / DNS</span><span class="pill">Virtualisation</span>
+      </div>
+        </div>
       </div>
     </article>
 
     <article class="card skill-card" style="--ac:var(--c2)">
       <div class="sk-head">
+        <span class="sk-num" aria-hidden="true">02</span>
         <div class="sk-ico" aria-hidden="true">🛡️</div>
         <div><h3>Cybersécurité</h3><div class="sk-sub">2 certifications Cisco</div></div>
       </div>
-      <div class="meter">
+      <div class="sk-body">
+        <div class="sk-meters">
+      <div class="meter" style="--fill:70">
         <div class="meter-row"><span>Sécurité réseau</span><b>70%</b></div>
         <div class="meter-bar"><i data-fill="70"></i></div>
       </div>
-      <div class="meter">
+      <div class="meter" style="--fill:60">
         <div class="meter-row"><span>Ethical hacking (bases)</span><b>60%</b></div>
         <div class="meter-bar"><i data-fill="60"></i></div>
       </div>
-      <div class="meter">
+      <div class="meter" style="--fill:65">
         <div class="meter-row"><span>TryHackMe / labs</span><b>65%</b></div>
         <div class="meter-bar"><i data-fill="65"></i></div>
       </div>
+        </div>
+        <div class="sk-side">
+          <div class="sk-label">Outils &amp; notions</div>
       <div class="pill-row">
         <span class="pill">TryHackMe</span><span class="pill">Tests d'intrusion</span>
         <span class="pill">Ethical Hacking</span><span class="pill">Pare-feu</span><span class="pill">Durcissement</span>
+      </div>
+        </div>
       </div>
     </article>
 
     <article class="card skill-card" style="--ac:var(--c3)">
       <div class="sk-head">
+        <span class="sk-num" aria-hidden="true">03</span>
         <div class="sk-ico" aria-hidden="true">⌨️</div>
         <div><h3>Développement &amp; BDD</h3><div class="sk-sub">1 an de BUT informatique</div></div>
       </div>
-      <div class="meter">
+      <div class="sk-body">
+        <div class="sk-meters">
+      <div class="meter" style="--fill:70">
         <div class="meter-row"><span>Java / POO</span><b>70%</b></div>
         <div class="meter-bar"><i data-fill="70"></i></div>
       </div>
-      <div class="meter">
+      <div class="meter" style="--fill:60">
         <div class="meter-row"><span>SQL / MCD</span><b>60%</b></div>
         <div class="meter-bar"><i data-fill="60"></i></div>
       </div>
-      <div class="meter">
+      <div class="meter" style="--fill:55">
         <div class="meter-row"><span>HTML / CSS / JS</span><b>55%</b></div>
         <div class="meter-bar"><i data-fill="55"></i></div>
       </div>
+        </div>
+        <div class="sk-side">
+          <div class="sk-label">Outils &amp; notions</div>
       <div class="pill-row">
         <span class="pill">Java</span><span class="pill">PhpMyAdmin</span><span class="pill">JMerise</span>
         <span class="pill">Git</span><span class="pill">Python</span><span class="pill">Wix Studio</span>
       </div>
+        </div>
+      </div>
     </article>
 
-    <article class="card skill-card" style="--ac:var(--c4)">
+    <article class="card skill-card bento-wide" style="--ac:var(--c4)">
       <div class="sk-head">
+        <span class="sk-num" aria-hidden="true">04</span>
         <div class="sk-ico" aria-hidden="true">🔧</div>
         <div><h3>Matériel &amp; Support</h3><div class="sk-sub">depuis 2022, en autodidacte</div></div>
       </div>
-      <div class="meter">
+      <div class="sk-body">
+        <div class="sk-meters">
+      <div class="meter" style="--fill:90">
         <div class="meter-row"><span>Montage / upgrade PC</span><b>90%</b></div>
         <div class="meter-bar"><i data-fill="90"></i></div>
       </div>
-      <div class="meter">
+      <div class="meter" style="--fill:80">
         <div class="meter-row"><span>Diagnostic de pannes</span><b>80%</b></div>
         <div class="meter-bar"><i data-fill="80"></i></div>
       </div>
-      <div class="meter">
+      <div class="meter" style="--fill:75">
         <div class="meter-row"><span>Support utilisateur</span><b>75%</b></div>
         <div class="meter-bar"><i data-fill="75"></i></div>
       </div>
+        </div>
+        <div class="sk-side">
+          <div class="sk-label">Outils &amp; notions</div>
       <div class="pill-row">
         <span class="pill">Assemblage</span><span class="pill">BIOS / UEFI</span><span class="pill">Déploiement OS</span>
         <span class="pill">Cisco Packet Tracer</span><span class="pill">VirtualBox</span>
+      </div>
+        </div>
       </div>
     </article>
 
@@ -236,31 +292,34 @@
       Le dock en bas de l'écran reste accessible à tout moment.
     </p>
   </div>
-  <div class="lab-grid stagger reveal">
-    <button class="card lab-card" data-app="terminal" style="--ac:var(--c1)">
-      <div class="lab-ico" aria-hidden="true">▶_</div>
+  <div class="lab-grid bento stagger reveal">
+    <article class="card lab-card lab-term-card" style="--ac:var(--c1)">
+      <div class="lab-top"><div class="lab-ico" aria-hidden="true">▶_</div><kbd class="lab-key">T</kbd></div>
       <h3>Terminal BK/OS</h3>
       <p>Un vrai shell : <code>whoami</code>, <code>skills</code>, <code>ping</code>, historique, autocomplétion… et des commandes cachées.</p>
-      <div class="lab-go">lancer <span>→</span></div>
-    </button>
-    <button class="card lab-card" data-app="subnet" style="--ac:var(--c2)">
-      <div class="lab-ico" aria-hidden="true">🖧</div>
+      <pre class="lab-term" id="lab-term" aria-hidden="true"></pre>
+      <button class="lab-go lab-go-btn lab-stretch" type="button" data-app="terminal">lancer <span>→</span></button>
+    </article>
+    <article class="card lab-card" style="--ac:var(--c2)">
+      <div class="lab-top"><div class="lab-ico" aria-hidden="true">🖧</div><kbd class="lab-key">I</kbd></div>
       <h3>Calculateur IP / CIDR</h3>
       <p>Adresse réseau, broadcast, masque, plage d'hôtes, classe et type. L'outil que j'utilise en TP.</p>
-      <div class="lab-go">calculer <span>→</span></div>
-    </button>
-    <button class="card lab-card" data-app="cv" style="--ac:var(--c3)">
-      <div class="lab-ico" aria-hidden="true">📄</div>
+      <div class="lab-sample" aria-hidden="true"><span>192.168.10.42<b>/26</b></span><span>→ 192.168.10.0 · 62 hôtes</span></div>
+      <button class="lab-go lab-go-btn lab-stretch" type="button" data-app="subnet">calculer <span>→</span></button>
+    </article>
+    <article class="card lab-card" style="--ac:var(--c3)">
+      <div class="lab-top"><div class="lab-ico" aria-hidden="true">📄</div></div>
       <h3>CV intégré</h3>
       <p>Le CV complet en PDF, consultable sans quitter la page et téléchargeable en un clic.</p>
-      <div class="lab-go">consulter <span>→</span></div>
-    </button>
-    <button class="card lab-card" data-app="settings" style="--ac:var(--c5)">
-      <div class="lab-ico" aria-hidden="true">◐</div>
+      <button class="lab-go lab-go-btn lab-stretch" type="button" data-app="cv">consulter <span>→</span></button>
+    </article>
+    <article class="card lab-card lab-theme-card" style="--ac:var(--c5)">
+      <div class="lab-top"><div class="lab-ico" aria-hidden="true">◐</div></div>
       <h3>Thèmes &amp; effets</h3>
       <p>Quatre ambiances de couleurs, mémorisées d'une visite à l'autre, et un interrupteur pour les animations.</p>
-      <div class="lab-go">personnaliser <span>→</span></div>
-    </button>
+      <div class="theme-quick" id="theme-quick" role="group" aria-label="Choisir un thème"></div>
+      <button class="lab-go lab-go-btn" type="button" data-app="settings">personnaliser <span>→</span></button>
+    </article>
   </div>
 </section>
 
@@ -277,9 +336,15 @@
 
     <article class="card proj-card proj-featured" data-project="netscan" style="--ac:var(--c1)">
       <div class="feat-body">
-        <div class="proj-top"><span class="proj-icon" aria-hidden="true">📡</span><span class="proj-tag">Projet phare · En ligne</span></div>
+        <div class="proj-top"><span class="proj-icon" aria-hidden="true">📡</span><span class="proj-tag"><i class="pulse-dot" aria-hidden="true"></i>Projet phare · En ligne</span></div>
         <h3>NetScan, le Photomath du réseau</h3>
         <p>Photographiez un switch, un routeur ou un schéma de TP : l'appli dessine le schéma réseau avec le nom des ports, la façade de chaque équipement, propose la configuration, pose le diagnostic et détaille le raisonnement étape par étape. Elle inclut aussi un calcul IP / VLSM et l'export du compte rendu de TP en PDF ou Word.</p>
+        <ul class="feat-points">
+          <li><b>Schéma réseau</b><span>ports nommés à chaque bout des câbles</span></li>
+          <li><b>Configuration</b><span>lue sur la photo ou proposée, avec explications</span></li>
+          <li><b>Diagnostic</b><span>ce qui manque, ce qui est faux, comment corriger</span></li>
+          <li><b>Jusqu'à 10 photos</b><span>façades, écran de config, schéma du TP</span></li>
+        </ul>
         <div class="proj-pills"><span>JavaScript</span><span>API Claude</span><span>Cloudflare Workers</span><span>Stripe</span><span>PWA</span></div>
         <div class="feat-actions">
           <a class="btn btn-primary btn-mini" href="https://grfz9.github.io/NetScan/" target="_blank" rel="noopener">Essayer NetScan ↗</a>
@@ -287,17 +352,16 @@
           <span class="proj-open">ouvrir la fiche <span>→</span></span>
         </div>
       </div>
-      <ul class="feat-points">
-        <li><b>Schéma réseau</b><span>ports nommés à chaque bout des câbles</span></li>
-        <li><b>Configuration</b><span>lue sur la photo ou proposée, avec explications</span></li>
-        <li><b>Diagnostic</b><span>ce qui manque, ce qui est faux, comment corriger</span></li>
-        <li><b>Jusqu'à 10 photos</b><span>façades, écran de config, schéma du TP</span></li>
-      </ul>
+      <div class="feat-visual" aria-hidden="true">
+        <div class="phone phone-back"><img src="img/projets/netscan-diagnostic.jpg" alt="" width="546" height="1092" loading="lazy" decoding="async"></div>
+        <div class="phone phone-front"><img src="img/projets/netscan-schema.jpg" alt="" width="546" height="1092" loading="lazy" decoding="async"></div>
+      </div>
     </article>
 
     <h3 class="proj-group" style="--ac:var(--c3)">BUT Informatique<span>IUT de Montreuil</span></h3>
 
     <article class="card proj-card" data-project="puissance4" style="--ac:var(--c4)">
+      <div class="proj-visual"><svg viewBox="0 0 280 160" role="img" aria-label="Plateau de Puissance 4 avec un alignement diagonal gagnant"><rect class="v-board" x="46" y="8" width="188" height="140" rx="12"/><circle class="v-hole" cx="62" cy="22" r="9"/><circle class="v-hole" cx="62" cy="44" r="9"/><circle class="v-hole" cx="62" cy="66" r="9"/><circle class="v-hole" cx="62" cy="88" r="9"/><circle class="v-hole" cx="62" cy="110" r="9"/><circle class="v-p1 v-win" cx="62" cy="132" r="9"/><circle class="v-hole" cx="88" cy="22" r="9"/><circle class="v-hole" cx="88" cy="44" r="9"/><circle class="v-hole" cx="88" cy="66" r="9"/><circle class="v-hole" cx="88" cy="88" r="9"/><circle class="v-p1 v-win" cx="88" cy="110" r="9"/><circle class="v-p2" cx="88" cy="132" r="9"/><circle class="v-hole" cx="114" cy="22" r="9"/><circle class="v-hole" cx="114" cy="44" r="9"/><circle class="v-hole" cx="114" cy="66" r="9"/><circle class="v-p1 v-win" cx="114" cy="88" r="9"/><circle class="v-p1" cx="114" cy="110" r="9"/><circle class="v-p2" cx="114" cy="132" r="9"/><circle class="v-hole" cx="140" cy="22" r="9"/><circle class="v-hole" cx="140" cy="44" r="9"/><circle class="v-p1 v-win" cx="140" cy="66" r="9"/><circle class="v-p2" cx="140" cy="88" r="9"/><circle class="v-p2" cx="140" cy="110" r="9"/><circle class="v-p2" cx="140" cy="132" r="9"/><circle class="v-hole" cx="166" cy="22" r="9"/><circle class="v-hole" cx="166" cy="44" r="9"/><circle class="v-hole" cx="166" cy="66" r="9"/><circle class="v-hole" cx="166" cy="88" r="9"/><circle class="v-p2" cx="166" cy="110" r="9"/><circle class="v-p1" cx="166" cy="132" r="9"/><circle class="v-hole" cx="192" cy="22" r="9"/><circle class="v-hole" cx="192" cy="44" r="9"/><circle class="v-hole" cx="192" cy="66" r="9"/><circle class="v-hole" cx="192" cy="88" r="9"/><circle class="v-p1" cx="192" cy="110" r="9"/><circle class="v-p2" cx="192" cy="132" r="9"/><circle class="v-hole" cx="218" cy="22" r="9"/><circle class="v-hole" cx="218" cy="44" r="9"/><circle class="v-hole" cx="218" cy="66" r="9"/><circle class="v-hole" cx="218" cy="88" r="9"/><circle class="v-hole" cx="218" cy="110" r="9"/><circle class="v-p1" cx="218" cy="132" r="9"/><line class="v-winline" x1="62" y1="132" x2="140" y2="66"/></svg></div>
       <div class="proj-top"><span class="proj-icon" aria-hidden="true">♟️</span><span class="proj-tag">Java</span></div>
       <h3>Puissance 4 en Java</h3>
       <p>Jeu en ligne de commande : logique complète, détection des alignements, architecture orientée objet.</p>
@@ -306,6 +370,7 @@
     </article>
 
     <article class="card proj-card" data-project="wix" style="--ac:var(--c3)">
+      <div class="proj-visual"><svg viewBox="0 0 280 160" role="img" aria-label="Maquette du site vitrine sur ordinateur et sur mobile"><rect class="v-frame" x="22" y="12" width="196" height="132" rx="9"/><rect class="v-bar" x="22" y="12" width="196" height="16" rx="9"/><rect class="v-bar" x="22" y="20" width="196" height="8"/><circle class="v-dot" cx="32" cy="20" r="2.5"/><circle class="v-dot" cx="40" cy="20" r="2.5"/><circle class="v-dot" cx="48" cy="20" r="2.5"/><rect class="v-url" x="62" y="16" width="96" height="8" rx="4"/><rect class="v-hero" x="32" y="36" width="176" height="44" rx="6"/><rect class="v-txt-strong" x="42" y="48" width="70" height="7" rx="3"/><rect class="v-txt" x="42" y="60" width="96" height="4" rx="2"/><rect class="v-cta" x="42" y="68" width="34" height="7" rx="3.5"/><rect class="v-tile" x="32" y="88" width="54" height="46" rx="5"/><rect class="v-tile" x="93" y="88" width="54" height="46" rx="5"/><rect class="v-tile" x="154" y="88" width="54" height="46" rx="5"/><rect class="v-frame v-phone" x="206" y="44" width="54" height="102" rx="9"/><rect class="v-hero" x="212" y="56" width="42" height="26" rx="4"/><rect class="v-txt-strong" x="212" y="88" width="30" height="5" rx="2.5"/><rect class="v-txt" x="212" y="97" width="40" height="3.5" rx="1.75"/><rect class="v-txt" x="212" y="104" width="34" height="3.5" rx="1.75"/><rect class="v-tile" x="212" y="113" width="42" height="24" rx="4"/></svg></div>
       <div class="proj-top"><span class="proj-icon" aria-hidden="true">🌐</span><span class="proj-tag">Web</span></div>
       <h3>Site vitrine Wix Studio</h3>
       <p>Conception, design responsive et mise en ligne d'un site professionnel complet.</p>
@@ -315,12 +380,15 @@
 
     <h3 class="proj-group" style="--ac:var(--c4)">Personnel<span>depuis 2022</span></h3>
 
-    <article class="card proj-card" data-project="montage" style="--ac:var(--c1)">
-      <div class="proj-top"><span class="proj-icon" aria-hidden="true">🔧</span><span class="proj-tag">Hardware</span></div>
-      <h3>Montage &amp; maintenance PC</h3>
-      <p>Assemblage, installation d'OS, diagnostic et réparation de pannes pour mon entourage depuis 2022.</p>
-      <div class="proj-pills"><span>Hardware</span><span>Windows</span><span>Diagnostic</span></div>
-      <div class="proj-open">ouvrir la fiche <span>→</span></div>
+    <article class="card proj-card proj-wide" data-project="montage" style="--ac:var(--c1)">
+      <div class="proj-visual"><svg viewBox="0 0 280 160" role="img" aria-label="Carte mère avec processeur, barrettes de mémoire, carte graphique et SSD"><rect class="v-board v-pcb" x="40" y="8" width="200" height="144" rx="8"/><path class="v-trace" d="M118 52 H170 V30 M118 66 H190 V100 M96 86 V118 H150 M80 52 H58 V120"/><rect class="v-socket" x="78" y="30" width="40" height="40" rx="4"/><circle class="v-fan" cx="98" cy="50" r="15"/><path class="v-fanblade" d="M98 50 l0 -11 M98 50 l10 6 M98 50 l-10 6"/><rect class="v-ram" x="132" y="22" width="6" height="56" rx="2"/><rect class="v-ram" x="142" y="22" width="6" height="56" rx="2"/><rect class="v-ram v-ram-on" x="152" y="22" width="6" height="56" rx="2"/><rect class="v-ram v-ram-on" x="162" y="22" width="6" height="56" rx="2"/><rect class="v-gpu" x="58" y="98" width="150" height="30" rx="5"/><circle class="v-fan" cx="92" cy="113" r="11"/><circle class="v-fan" cx="128" cy="113" r="11"/><rect class="v-ssd" x="182" y="36" width="44" height="12" rx="2"/><rect class="v-led" x="216" y="134" width="12" height="4" rx="2"/></svg></div>
+      <div class="proj-wide-body">
+        <div class="proj-top"><span class="proj-icon" aria-hidden="true">🔧</span><span class="proj-tag">Hardware</span></div>
+        <h3>Montage &amp; maintenance PC</h3>
+        <p>Assemblage, installation d'OS, diagnostic et réparation de pannes pour mon entourage depuis 2022.</p>
+        <div class="proj-pills"><span>Hardware</span><span>Windows</span><span>Diagnostic</span></div>
+        <div class="proj-open">ouvrir la fiche <span>→</span></div>
+      </div>
     </article>
 
   </div>
@@ -337,7 +405,9 @@
     <button class="track-tab" data-track="experience">💼 Expérience</button>
   </div>
 
+  <div class="tl-cols">
   <div class="tl-panel active" id="track-formation">
+    <h3 class="tl-col-title" style="--ac:var(--c1)"><span aria-hidden="true">🎓</span> Formation</h3>
     <div class="timeline">
       <div class="tl-item reveal" style="--tc:var(--c1)">
         <div class="tl-date">2025 — aujourd'hui</div>
@@ -361,20 +431,21 @@
   </div>
 
   <div class="tl-panel" id="track-experience">
+    <h3 class="tl-col-title" style="--ac:var(--c4)"><span aria-hidden="true">💼</span> Expérience</h3>
     <div class="timeline">
-      <div class="tl-item" style="--tc:var(--c4)">
+      <div class="tl-item reveal" style="--tc:var(--c4)">
         <div class="tl-date">Juil. — août 2026</div>
         <h4>Ouvrier travaux publics (intérim)</h4>
         <div class="tl-org">Moncocol · Aubervilliers</div>
         <p>Chantiers de voirie et travaux routiers : maçonnerie, conduite d'engins. Rigueur, sécurité et travail en équipe.</p>
       </div>
-      <div class="tl-item" style="--tc:var(--c5)">
+      <div class="tl-item reveal" style="--tc:var(--c5)">
         <div class="tl-date">Mai — juin 2024</div>
         <h4>Stage — technicien de maintenance</h4>
         <div class="tl-org">DHL · Tremblay-en-France</div>
         <p>Entretien des machines, dépannage et optimisation des équipements de production. Un vrai apprentissage du diagnostic méthodique.</p>
       </div>
-      <div class="tl-item" style="--tc:var(--c2)">
+      <div class="tl-item reveal" style="--tc:var(--c2)">
         <div class="tl-date">2019</div>
         <h4>Stage — découverte ingénierie bâtiment</h4>
         <div class="tl-org">Bobigny</div>
@@ -382,10 +453,11 @@
       </div>
     </div>
   </div>
+</div>
 </section>
 
 <!-- ============ Certifications & langues ============ -->
-<section class="band wrap">
+<section class="band wrap" id="certifications">
   <div class="split-2">
     <div>
       <div class="section-head reveal">
@@ -436,10 +508,14 @@
 
 <!-- ============ Contact ============ -->
 <section class="band wrap" id="contact">
-  <div class="section-head reveal">
+  <div class="contact-hero reveal">
     <div class="section-tag">07 — Contact</div>
-    <h2 class="section-title">Travaillons ensemble</h2>
+    <h2 class="contact-title">Travaillons <span class="grad-text">ensemble.</span></h2>
     <p class="section-sub">Je recherche un <strong>stage de 8 semaines</strong> en réseau ou en cybersécurité, à partir de janvier 2027, en Île-de-France.</p>
+    <div class="mail-cta">
+      <a class="mail-big" href="mailto:billalkaamouchi@gmail.com">billalkaamouchi@gmail.com</a>
+      <button class="copy-btn" type="button" data-copy="billalkaamouchi@gmail.com" aria-label="Copier l'adresse e-mail">Copier</button>
+    </div>
   </div>
   <div class="contact-grid">
     <div class="stagger reveal">
@@ -473,9 +549,36 @@
 </section>
 
 <footer class="site">
-  © 2026 Billal Kaamouchi · BTS SIO SISR · construit à la main en HTML, CSS et JavaScript —
-  <a href="https://github.com/grfz9/portfolio" target="_blank" rel="noopener">code source ↗</a>
-  <div class="legal-links"><a href="rgpd.html">Confidentialité (RGPD)</a> · <a href="cgu.html">Mentions légales &amp; CGU</a></div>
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a href="#top" class="logo"><span class="blk">BK</span>Kaamouchi<span class="dim">/OS</span></a>
+      <p>Construit à la main en HTML, CSS et JavaScript, sans framework ni dépendance.</p>
+      <span class="meta-chip meta-ok"><i class="pulse-dot" aria-hidden="true"></i>Disponible pour un stage dès janvier 2027</span>
+    </div>
+    <nav class="foot-col" aria-label="Plan du site">
+      <h4>Navigation</h4>
+      <a href="#competences">Compétences</a><a href="#labo">Laboratoire</a><a href="#projets">Projets</a>
+      <a href="#parcours">Parcours</a><a href="#contact">Contact</a>
+    </nav>
+    <div class="foot-col">
+      <h4>Liens</h4>
+      <a href="CV_Billal_KAAMOUCHI.pdf" target="_blank" rel="noopener">CV (PDF) ↗</a>
+      <a href="https://grfz9.github.io/NetScan/" target="_blank" rel="noopener">NetScan ↗</a>
+      <a href="https://github.com/grfz9/portfolio" target="_blank" rel="noopener">code source ↗</a>
+    </div>
+    <div class="foot-col">
+      <h4>Raccourcis</h4>
+      <span><kbd class="cmdk-kbd">Ctrl K</kbd> palette</span>
+      <span><kbd>T</kbd> terminal</span>
+      <span><kbd>I</kbd> calculateur IP</span>
+      <span><kbd>C</kbd> message</span>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© 2026 Billal Kaamouchi · BTS SIO SISR</span>
+    <span class="legal-links"><a href="rgpd.html">Confidentialité (RGPD)</a> · <a href="cgu.html">Mentions légales &amp; CGU</a></span>
+    <a href="#top" class="to-top">haut de page ↑</a>
+  </div>
 </footer>
 
 <!-- ============ Couche fenêtres + dock ============ -->

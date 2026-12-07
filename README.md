@@ -27,7 +27,11 @@ redimensionnables et empilables**, lancées depuis le dock en bas de l'écran.
 - Séquence de démarrage au premier chargement
 - Fond animé : maillage réseau en canvas, halos colorés, halo de souris
 - Animations d'apparition au scroll, compteurs et jauges de compétences
+- Palette de commandes `Ctrl K` / `⌘ K` : sections, applications, projets, thèmes et liens, au clavier
 - Raccourcis clavier : `T` terminal · `P` Puissance 4 · `I` calculateur IP · `Échap` fermer
+- Grilles « bento », jauges en anneaux, halo qui suit le pointeur sur les cartes, carte de profil inclinable
+- Projets illustrés : captures réelles de NetScan (`img/projets/`) et illustrations SVG faites main
+- Section active et progression de lecture dans la barre de navigation, heure de Paris en direct
 - Responsive : les fenêtres deviennent des panneaux plein écran sur mobile
 - Respect de `prefers-reduced-motion` et possibilité de couper tous les effets
 
