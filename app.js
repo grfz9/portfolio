@@ -1071,7 +1071,7 @@ const contactApp = () => ({
 });
 
 const THEMES = [
-  { id: 'minimal', name: 'Minimal', sw: ['#2ee6b6','#ededef','#a1a1aa','#0c0d10'] },
+  { id: 'minimal', name: 'Minimal', sw: ['#2ee6b6','#4d9dff','#a1a1aa','#0a0e14'] },
   { id: 'cyber',  name: 'Cyber',  sw: ['#2ee6b6','#8b6cff','#4d9dff','#06080f'] },
   { id: 'aurora', name: 'Aurora', sw: ['#41e5ff','#b06bff','#ff5fa8','#080614'] },
   { id: 'solar',  name: 'Solar',  sw: ['#ffb340','#ff7a5c','#ffd166','#0d0704'] },

@@ -66,14 +66,23 @@
 }
 /* Thème « minimal » (par défaut) — fond uni, une seule couleur d'accent, aucun effet de fond */
 :root[data-theme="minimal"]{
-  --bg:#0c0d10; --bg-2:#111317;
-  --surface:#131519; --surface-solid:#131519; --surface-2:#1a1d22;
+  --bg:#0a0e14; --bg-2:#0f141c;
+  --surface:#111720; --surface-solid:#111720; --surface-2:#18202b;
   --border:rgba(255,255,255,.08); --border-strong:rgba(255,255,255,.16);
   --text:#ededef; --text-dim:#a1a1aa; --text-faint:#8b8b94;
   --c1:#2ee6b6; --c2:#2ee6b6; --c3:#2ee6b6; --c4:#2ee6b6; --c5:#2ee6b6;
   --shadow-win:0 24px 60px -24px rgba(0,0,0,.8), 0 0 0 1px var(--border);
 }
 :root[data-theme="minimal"] :is(.bg-aurora,.bg-grid,.bg-spot,#bg-canvas){display:none;}
+/* un fond légèrement coloré, fixe et sans animation */
+:root[data-theme="minimal"] body{
+  background:
+    radial-gradient(1100px 620px at 12% -8%,rgba(46,230,182,.24),transparent 62%),
+    radial-gradient(900px 700px at 105% 35%,rgba(77,157,255,.17),transparent 60%),
+    radial-gradient(800px 600px at 30% 110%,rgba(139,108,255,.14),transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+}
 :root[data-theme="minimal"] body::before,
 :root[data-theme="minimal"] body::after{display:none;}
 :root[data-theme="minimal"] .grad-text{background:none;color:var(--text-dim);animation:none;}
