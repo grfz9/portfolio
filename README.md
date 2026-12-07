@@ -19,11 +19,11 @@ redimensionnables et empilables**, lancées depuis le dock en bas de l'écran.
 | 🖧 Calculateur IP / CIDR | Adresse réseau, broadcast, masque générique, plage d'hôtes, classe et type d'adresse |
 | ♟️ Puissance 4 | Portage web du projet Java, avec une IA minimax à élagage alpha-bêta en 3 niveaux |
 | 👾 Space Invaders | Jeu canvas, clavier ou tactile |
-| 📄 CV · ✉️ Contact · ◐ Thèmes | Lecteur PDF intégré, formulaire mailto, et 4 thèmes de couleurs |
+| 📄 CV · ✉️ Contact · ◐ Thèmes | Lecteur PDF intégré, formulaire mailto, et 5 thèmes de couleurs |
 
 ## Fonctionnalités
 
-- 4 thèmes (Cyber, Aurora, Solar, Clair), mémorisés dans le navigateur
+- 5 thèmes : Minimal (par défaut, fond uni et une seule couleur), Cyber, Aurora, Solar, Clair ; le choix est mémorisé dans le navigateur
 - Séquence de démarrage au premier chargement
 - Fond animé : maillage réseau en canvas, halos colorés, halo de souris
 - Animations d'apparition au scroll, compteurs et jauges de compétences

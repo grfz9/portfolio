@@ -64,6 +64,43 @@
   --c1:#00654f; --c2:#5a30c4; --c3:#1a5dbc; --c4:#8b5400; --c5:#ac3059; --c-danger:#c62828;
   --shadow-win:0 32px 70px -24px rgba(20,35,70,.4), 0 0 0 1px var(--border);
 }
+/* Thème « minimal » (par défaut) — fond uni, une seule couleur d'accent, aucun effet de fond */
+:root[data-theme="minimal"]{
+  --bg:#0c0d10; --bg-2:#111317;
+  --surface:#131519; --surface-solid:#131519; --surface-2:#1a1d22;
+  --border:rgba(255,255,255,.08); --border-strong:rgba(255,255,255,.16);
+  --text:#ededef; --text-dim:#a1a1aa; --text-faint:#8b8b94;
+  --c1:#2ee6b6; --c2:#2ee6b6; --c3:#2ee6b6; --c4:#2ee6b6; --c5:#2ee6b6;
+  --shadow-win:0 24px 60px -24px rgba(0,0,0,.8), 0 0 0 1px var(--border);
+}
+:root[data-theme="minimal"] :is(.bg-aurora,.bg-grid,.bg-spot,#bg-canvas){display:none;}
+:root[data-theme="minimal"] body::before,
+:root[data-theme="minimal"] body::after{display:none;}
+:root[data-theme="minimal"] .grad-text{background:none;color:var(--text-dim);animation:none;}
+:root[data-theme="minimal"] :is(.card,.stat,.hero-card,.meta-chip,.marquee,.dock,.win,header.topbar){backdrop-filter:none;}
+:root[data-theme="minimal"] header.topbar{background:color-mix(in srgb,var(--bg) 94%,transparent);}
+:root[data-theme="minimal"] .card::before,
+:root[data-theme="minimal"] .card::after{display:none;}
+:root[data-theme="minimal"] .card:hover{transform:none;box-shadow:none;border-color:var(--border-strong);}
+:root[data-theme="minimal"] .btn-primary{background:var(--c1);box-shadow:none;}
+:root[data-theme="minimal"] .btn-primary:hover{box-shadow:none;}
+:root[data-theme="minimal"] .hero-card{transform:none;box-shadow:var(--shadow-win);}
+:root[data-theme="minimal"] .proj-featured{background:var(--surface);box-shadow:none;}
+:root[data-theme="minimal"] .proj-visual{background:var(--surface-2);}
+:root[data-theme="minimal"] .stat::after{opacity:.5;}
+:root[data-theme="minimal"] :is(.badge .dot,.pulse-dot,.hc-live i,.v-led){box-shadow:none;filter:none;}
+:root[data-theme="minimal"] .tl-item::before{box-shadow:none;}
+:root[data-theme="minimal"] .logo .blk{box-shadow:none;}
+:root[data-theme="minimal"] .hero-card pre .k{color:var(--text);}
+:root[data-theme="minimal"] .meter-bar i,
+:root[data-theme="minimal"] .scroll-progress i{background:var(--c1);}
+:root[data-theme="minimal"] .marquee{background:none;}
+:root[data-theme="minimal"] .marquee-track{animation:none;flex-wrap:wrap;width:auto;justify-content:center;row-gap:8px;}
+:root[data-theme="minimal"] .marquee-track li[aria-hidden="true"]{display:none;}
+/* une seule couleur : les deux joueurs de Puissance 4 restent distinguables */
+:root[data-theme="minimal"] .v-p2{fill:var(--text-dim);}
+:root[data-theme="minimal"] .v-win{filter:none;}
+:root[data-theme="minimal"] .v-trace{animation:none;}
 /* en thème clair les accents sont foncés : le texte posé dessus passe en blanc */
 :root[data-theme="light"] .btn-primary,
 :root[data-theme="light"] .logo .blk{color:#fff;}
