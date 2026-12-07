@@ -152,15 +152,20 @@ function revealOnScroll(){
 }
 
 function animateMeters(){
+  // on observe la barre et non le remplissage : en anneau, le remplissage est masqué et ne serait jamais « visible »
   const io = new IntersectionObserver((entries) => {
     entries.forEach(en => {
       if(!en.isIntersecting) return;
-      const i = en.target;
-      setTimeout(() => { i.style.width = i.dataset.fill + '%'; }, 120);
-      io.unobserve(i);
+      const i = $('i[data-fill]', en.target);
+      setTimeout(() => {
+        i.style.width = i.dataset.fill + '%';
+        const m = i.closest('.meter');
+        if(m) m.style.setProperty('--v', i.dataset.fill);
+      }, 120);
+      io.unobserve(en.target);
     });
   }, { threshold: .4 });
-  $$('.meter-bar i[data-fill]').forEach(el => io.observe(el));
+  $$('.meter-bar').forEach(el => { if($('i[data-fill]', el)) io.observe(el); });
 }
 
 function animateCounters(){
@@ -1074,6 +1079,7 @@ function applyTheme(id){
   if(!THEMES.some(t => t.id === id)) return false;
   document.documentElement.dataset.theme = id;
   store.set('theme', id);
+  window.dispatchEvent(new CustomEvent('bkos:theme', { detail: id }));
   const meta = document.querySelector('meta[name="theme-color"]');
   if(meta) meta.content = THEMES.find(t => t.id === id).sw[3];
   return true;
@@ -1104,10 +1110,10 @@ const settingsApp = () => ({
         <div><b style="color:var(--c1)">Échap</b> — fermer la fenêtre active</div>
       </div>`;
 
-    $$('.theme-opt', body).forEach(b => b.addEventListener('click', () => {
-      applyTheme(b.dataset.theme);
-      $$('.theme-opt', body).forEach(x => x.classList.toggle('active', x === b));
-    }));
+    const syncThemes = () => $$('.theme-opt', body).forEach(x =>
+      x.classList.toggle('active', x.dataset.theme === document.documentElement.dataset.theme));
+    $$('.theme-opt', body).forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.theme)));
+    window.addEventListener('bkos:theme', syncThemes);
     const sw = $('#sw-fx', body);
     const toggle = () => {
       const off = document.body.classList.toggle('no-fx');
@@ -1116,6 +1122,7 @@ const settingsApp = () => ({
     };
     sw.addEventListener('click', toggle);
     sw.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle(); } });
+    return () => window.removeEventListener('bkos:theme', syncThemes);
   }
 });
 
@@ -1284,6 +1291,303 @@ function restorePrefs(){
   if(store.get('fx', true) === false) document.body.classList.add('no-fx');
 }
 
+/* ---------- 8. Interface : navigation, palette, détails ---------- */
+function toast(msg){
+  let t = $('#toast');
+  if(!t){
+    t = document.createElement('div');
+    t.id = 'toast'; t.className = 'toast';
+    t.setAttribute('role', 'status');
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+async function copyText(text){
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  }
+}
+
+function copyButtons(){
+  $$('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    if(!await copyText(b.dataset.copy)){
+      const target = b.previousElementSibling;
+      if(target) getSelection().selectAllChildren(target);
+      toast("Copie impossible : l'adresse est sélectionnée");
+      return;
+    }
+    b.classList.add('done'); b.textContent = 'Copié ✓';
+    toast('Adresse e-mail copiée');
+    setTimeout(() => { b.classList.remove('done'); b.textContent = 'Copier'; }, 1800);
+  }));
+}
+
+function scrollSpy(){
+  const bar = $('#scroll-bar');
+  const links = $$('.navlinks a');
+  const byId = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const sections = $$('section[id]');
+  let ticking = false;
+  const onScroll = () => {
+    ticking = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    if(bar) bar.style.setProperty('--p', max > 0 ? Math.min(1, scrollY / max) : 0);
+    // la section active est la dernière dont le haut a dépassé le tiers de l'écran
+    let current = null;
+    for(const sec of sections){
+      if(sec.getBoundingClientRect().top < innerHeight / 3) current = sec.id;
+    }
+    links.forEach(a => {
+      const on = a === byId.get(current);
+      a.classList.toggle('active', on);
+      if(on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+  };
+  window.addEventListener('scroll', () => { if(!ticking){ ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+}
+
+function cardSpotlight(){
+  if(isMobile()) return;
+  document.addEventListener('pointermove', (e) => {
+    const c = e.target.closest && e.target.closest('.card');
+    if(!c) return;
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--px', (e.clientX - r.left) + 'px');
+    c.style.setProperty('--py', (e.clientY - r.top) + 'px');
+  }, { passive: true });
+}
+
+function heroTilt(){
+  const card = $('#hero-card');
+  if(!card || isMobile() || reduced()) return;
+  const zone = card.parentElement;
+  zone.addEventListener('pointermove', (e) => {
+    if(document.body.classList.contains('no-fx')) return;
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    card.classList.add('tilting');
+    card.style.setProperty('--ry', (x * 9).toFixed(2) + 'deg');
+    card.style.setProperty('--rx', (-y * 7).toFixed(2) + 'deg');
+  });
+  zone.addEventListener('pointerleave', () => {
+    card.classList.remove('tilting');
+    card.style.setProperty('--ry', '0deg');
+    card.style.setProperty('--rx', '0deg');
+  });
+}
+
+function lineNumbers(){
+  const pre = $('.hc-code');
+  if(!pre) return;
+  pre.innerHTML = pre.innerHTML.split('\n')
+    .map((l, i) => `<span class="ln"><span class="ln-n" aria-hidden="true">${i + 1}</span>${l || ' '}</span>`).join('');
+}
+
+function clock(){
+  const els = $$('#clock');
+  if(!els.length) return;
+  const fmt = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
+  const tick = () => els.forEach(e => { e.textContent = fmt.format(new Date()); });
+  tick();
+  setInterval(tick, 20000);
+}
+
+function marquee(){
+  const track = $('.marquee-track');
+  if(!track || reduced()) return;
+  // double la liste pour une boucle sans couture ; la copie est ignorée des lecteurs d'écran
+  Array.from(track.children).forEach(li => {
+    const c = li.cloneNode(true);
+    c.setAttribute('aria-hidden', 'true');
+    track.appendChild(c);
+  });
+}
+
+function labTerminal(){
+  const el = $('#lab-term');
+  if(!el) return;
+  const script = [
+    ['whoami', 'Billal Kaamouchi — BTS SIO · SISR'],
+    ['ping -c 1 8.8.8.8', '64 octets depuis 8.8.8.8 : temps=14.2 ms'],
+    ['skills --top 3', 'réseau · systèmes · cybersécurité'],
+    ['open netscan', 'ouverture de NetScan…']
+  ];
+  const prompt = '<span class="u">billal</span><span class="p">@bkos:~$</span> ';
+  if(reduced()){
+    el.innerHTML = script.map(([c, o]) => prompt + esc(c) + '\n' + esc(o)).join('\n');
+    return;
+  }
+  let lines = [], onScreen = false;
+  const render = (typing) => { el.innerHTML = lines.concat(typing === undefined ? [] : [prompt + esc(typing) + '<span class="cur"></span>']).join('\n'); };
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  const idle = () => !onScreen || document.hidden || document.body.classList.contains('no-fx');
+  const wait = async (ms) => { await sleep(ms); while(idle()) await sleep(500); };
+  async function run(){
+    for(;;){
+      for(const [cmd, out] of script){
+        for(let i = 0; i <= cmd.length; i++){ render(cmd.slice(0, i)); await wait(55 + Math.random() * 45); }
+        await wait(260);
+        lines.push(prompt + esc(cmd), esc(out));
+        if(lines.length > 8) lines = lines.slice(-8);
+        render('');
+        await wait(900);
+      }
+      await wait(1400);
+      lines = [];
+    }
+  }
+  let started = false;
+  new IntersectionObserver((en) => {
+    onScreen = en[0].isIntersecting;
+    if(onScreen && !started){ started = true; run(); }
+  }, { threshold: .3 }).observe(el);
+  render('');
+}
+
+function themeQuick(){
+  const box = $('#theme-quick');
+  if(!box) return;
+  box.innerHTML = THEMES.map(t => `
+    <button class="tq" type="button" data-theme-id="${t.id}" aria-pressed="false">
+      <span class="tq-sw" aria-hidden="true">${t.sw.slice(0, 3).map(c => `<i style="background:${c}"></i>`).join('')}</span>${t.name}
+    </button>`).join('');
+  const sync = () => $$('.tq', box).forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.themeId === document.documentElement.dataset.theme)));
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('.tq');
+    if(b) applyTheme(b.dataset.themeId);
+  });
+  window.addEventListener('bkos:theme', sync);
+  sync();
+}
+
+function commandPalette(){
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  if(isMac) $$('.cmdk-kbd').forEach(k => { k.textContent = '⌘ K'; });
+
+  const go = (id) => () => document.getElementById(id).scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' });
+  const app = (id) => () => WM.launch(id);
+  const items = [
+    { g: 'Sections', ico: '⌂',  label: 'Accueil',               run: go('top') },
+    { g: 'Sections', ico: '01', label: 'Compétences',           run: go('competences') },
+    { g: 'Sections', ico: '02', label: 'Laboratoire',           run: go('labo') },
+    { g: 'Sections', ico: '03', label: 'Projets',               run: go('projets') },
+    { g: 'Sections', ico: '04', label: 'Parcours',              run: go('parcours') },
+    { g: 'Sections', ico: '07', label: 'Contact',               run: go('contact') },
+    { g: 'Applications', ico: '▶_', label: 'Terminal',          hint: 'T', run: app('terminal') },
+    { g: 'Applications', ico: '🖧', label: 'Calculateur IP / CIDR', hint: 'I', run: app('subnet') },
+    { g: 'Applications', ico: '♟️', label: 'Jouer à Puissance 4', hint: 'P', run: app('puissance4') },
+    { g: 'Applications', ico: '📄', label: 'Lire le CV',         run: app('cv') },
+    { g: 'Applications', ico: '✉️', label: 'Écrire un message',  hint: 'C', run: app('contact') },
+    { g: 'Applications', ico: '◐',  label: 'Thèmes & effets',    run: app('settings') },
+    ...Object.entries(PROJECTS).map(([k, p]) =>
+      ({ g: 'Projets', ico: p.icon, label: p.title, keywords: p.tags.join(' '), run: app('proj-' + k) })),
+    ...THEMES.map(t => ({ g: 'Thèmes', ico: '●', label: 'Thème ' + t.name, color: t.sw[0], run: () => applyTheme(t.id) })),
+    { g: 'Liens', ico: '⬇', label: 'Télécharger le CV (PDF)', run: () => window.open(PROFILE.cv, '_blank', 'noopener') },
+    { g: 'Liens', ico: '📡', label: 'Ouvrir NetScan',          run: () => window.open('https://grfz9.github.io/NetScan/', '_blank', 'noopener') },
+    { g: 'Liens', ico: '⌥',  label: 'Code source sur GitHub',  run: () => window.open('https://github.com/grfz9/portfolio', '_blank', 'noopener') },
+    { g: 'Liens', ico: '@',  label: "Copier l'adresse e-mail", keywords: 'mail contact', run: async () => { if(await copyText(PROFILE.mail)) toast('Adresse e-mail copiée'); } }
+  ];
+
+  const root = document.createElement('div');
+  root.className = 'cmdk';
+  root.innerHTML = `
+    <div class="cmdk-box" role="dialog" aria-modal="true" aria-label="Palette de commandes">
+      <div class="cmdk-head">
+        <span class="cmdk-ico" aria-hidden="true">⌕</span>
+        <input class="cmdk-input" type="text" placeholder="Rechercher une section, une app, un projet…" autocomplete="off" spellcheck="false"
+               role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list">
+        <kbd>Échap</kbd>
+      </div>
+      <ul class="cmdk-list" id="cmdk-list" role="listbox" aria-label="Résultats"></ul>
+      <div class="cmdk-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> naviguer</span><span><kbd>Entrée</kbd> ouvrir</span><span><kbd>Échap</kbd> fermer</span></div>
+    </div>`;
+  document.body.appendChild(root);
+  const input = $('.cmdk-input', root), list = $('.cmdk-list', root);
+  let shown = [], sel = 0, lastFocus = null;
+
+  const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  function render(){
+    const q = norm(input.value.trim()).split(/\s+/).filter(Boolean);
+    shown = items.filter(it => {
+      const hay = norm(`${it.label} ${it.g} ${it.keywords || ''}`);
+      return q.every(w => hay.includes(w));
+    });
+    sel = Math.min(sel, Math.max(0, shown.length - 1));
+    if(!shown.length){ list.innerHTML = '<li class="cmdk-empty">Aucun résultat.</li>'; input.removeAttribute('aria-activedescendant'); return; }
+    let html = '', group = '';
+    shown.forEach((it, i) => {
+      if(it.g !== group){ group = it.g; html += `<li class="cmdk-group" role="presentation">${esc(group)}</li>`; }
+      const ico = it.color ? `<span class="ci-ico" aria-hidden="true" style="color:${it.color}">●</span>` : `<span class="ci-ico" aria-hidden="true">${esc(it.ico)}</span>`;
+      html += `<li class="cmdk-item" id="cmdk-${i}" role="option" data-i="${i}" aria-selected="${i === sel}">${ico}
+        <span class="ci-label">${esc(it.label)}</span>${it.hint ? `<kbd>${esc(it.hint)}</kbd>` : ""}</li>`;
+    });
+    list.innerHTML = html;
+    input.setAttribute('aria-activedescendant', 'cmdk-' + sel);
+  }
+  function move(d){
+    if(!shown.length) return;
+    sel = (sel + d + shown.length) % shown.length;
+    $$('.cmdk-item', list).forEach(li => li.setAttribute('aria-selected', String(+li.dataset.i === sel)));
+    input.setAttribute('aria-activedescendant', 'cmdk-' + sel);
+    const cur = $(`#cmdk-${sel}`, list);
+    if(cur) cur.scrollIntoView({ block: 'nearest' });
+  }
+  function open(){
+    if(root.classList.contains('open')) return;
+    lastFocus = document.activeElement;
+    input.value = ''; sel = 0; render();
+    root.classList.add('open');
+    input.focus();
+  }
+  function close(){
+    root.classList.remove('open');
+    if(lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function choose(i){
+    const it = shown[i];
+    if(!it) return;
+    close();
+    it.run();
+  }
+
+  input.addEventListener('input', () => { sel = 0; render(); });
+  list.addEventListener('click', (e) => { const li = e.target.closest('.cmdk-item'); if(li) choose(+li.dataset.i); });
+  list.addEventListener('pointermove', (e) => {
+    const li = e.target.closest('.cmdk-item');
+    if(li && +li.dataset.i !== sel){ sel = +li.dataset.i; move(0); }
+  });
+  root.addEventListener('click', (e) => { if(e.target === root) close(); });
+  // capture : la palette passe avant les raccourcis et la fermeture des fenêtres
+  window.addEventListener('keydown', (e) => {
+    const isOpen = root.classList.contains('open');
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){
+      e.preventDefault(); e.stopPropagation();
+      isOpen ? close() : open();
+      return;
+    }
+    if(!isOpen) return;
+    e.stopPropagation();
+    if(e.key === 'Escape'){ e.preventDefault(); close(); }
+    else if(e.key === 'ArrowDown'){ e.preventDefault(); move(1); }
+    else if(e.key === 'ArrowUp'){ e.preventDefault(); move(-1); }
+    else if(e.key === 'Enter'){ e.preventDefault(); choose(sel); }
+    else if(e.key === 'Tab'){ e.preventDefault(); input.focus(); }
+  }, true);
+  document.addEventListener('click', (e) => { if(e.target.closest('[data-cmdk]')) open(); });
+}
+
 /* ---------- Démarrage ---------- */
 restorePrefs();
 boot();
@@ -1295,6 +1599,16 @@ animateCounters();
 typeRoles();
 trackTabs();
 contactForm();
+lineNumbers();
+heroTilt();
+clock();
+marquee();
+labTerminal();
+themeQuick();
+cardSpotlight();
+scrollSpy();
+copyButtons();
+commandPalette();
 wireLaunchers();
 shortcuts();
 konami();
