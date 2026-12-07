@@ -459,6 +459,7 @@ function terminalApp(){
           <b>sécurité</b>   TryHackMe · ethical hacking · durcissement · pare-feu<br>
           <b>dev</b>        Java · SQL · HTML/CSS/JS · Git<br>
           <b>matériel</b>   montage PC · diagnostic · déploiement d'OS`),
+        monde: () => { say('🗺️ ouverture du monde BK/OS…'); WM.launch('monde'); },
         projets: () => say(`<span class="ok">bts-sio/</span><br>
           ★ <b>NetScan</b> — le Photomath du réseau, en ligne → <i>open netscan</i><br>
           <span class="ok">but-info/</span><br>
@@ -525,7 +526,7 @@ function terminalApp(){
         if(c === 'open'){
           const alias = { p4: 'puissance4', puissance4: 'puissance4', ip: 'subnet', subnet: 'subnet',
                           cv: 'cv', contact: 'contact', reglages: 'settings', settings: 'settings',
-                          netscan: 'proj-netscan', wix: 'proj-wix', montage: 'proj-montage' };
+                          netscan: 'proj-netscan', wix: 'proj-wix', montage: 'proj-montage', monde: 'monde', world: 'monde' };
           const app = alias[(args[0] || '').toLowerCase()];
           if(app){ WM.launch(app); return say(`ouverture de <b>${esc(args[0])}</b>…`); }
           return say(`<span class="err">cible inconnue.</span> essayez : p4 · subnet · cv · contact · settings`);
@@ -1240,12 +1241,632 @@ function projectApp(key){
   };
 }
 
+/* --- 6.g Monde ouvert : un petit quartier à explorer --- */
+const MONDE = (() => {
+  const T = 32, W = 48, H = 35;
+  const ROADS_H = [11, 22, 31];   // chaque route fait deux tuiles de haut
+  const ROAD_V = 23;              // et deux de large
+  const PLACES = [
+    { id: 'maison', kind: 'house', name: 'Chez Billal', sub: 'Sevran (93) · Île-de-France', ico: '🏠',
+      x: 27, y: 14, w: 6, h: 6, wall: '#e3d3b4', roof: '#b4493a', sign: 'CHEZ BILLAL',
+      text: "Billal Kaamouchi, étudiant en BTS SIO option SISR. Je recherche un stage de 8 semaines en réseau ou en cybersécurité, à partir de janvier 2027, en Île-de-France. Permis B et véhicule personnel.",
+      actions: [{ label: '✉️ Me contacter', app: 'contact' }, { label: '📄 Voir le CV', app: 'cv' }] },
+    { id: 'lycee', kind: 'school', name: 'Lycée Voillaume', sub: 'Aulnay-sous-Bois', ico: '🎓',
+      x: 4, y: 3, w: 10, h: 6, wall: '#d8c3a0', roof: '#5b6b8a', sign: 'LYCÉE VOILLAUME',
+      text: "2025 – aujourd'hui : BTS SIO option SISR. Administration système (Windows Server, Linux), configuration réseau, virtualisation et fondamentaux de la cybersécurité. En 2023, j'y ai aussi obtenu mon baccalauréat STI2D.",
+      actions: [] },
+    { id: 'cisco', kind: 'tower', name: 'Tour Cisco', sub: 'Cisco Networking Academy', ico: '🛡️',
+      x: 17, y: 1, w: 4, h: 8, wall: '#2a5d9f', roof: '#1b3f6e', sign: 'CISCO',
+      text: "Deux badges obtenus à la Cisco Networking Academy : Introduction to Cybersecurity et Ethical Hacker.",
+      actions: [
+        { label: '🛡️ Badge Cybersecurity ↗', href: 'https://www.credly.com/badges/1866a347-dddb-42da-af25-bceb4869fcae/public_url' },
+        { label: '⚡ Badge Ethical Hacker ↗', href: 'https://www.credly.com/badges/05a6007b-a505-4af3-9598-4345756c97c1/public_url' }] },
+    { id: 'iut', kind: 'school', name: 'IUT de Montreuil', sub: 'BUT Informatique', ico: '🏛️',
+      x: 28, y: 3, w: 10, h: 6, wall: '#cfd6de', roof: '#3f6f73', sign: 'IUT MONTREUIL',
+      text: "2024 – juin 2025 : 1re année de BUT Informatique. Développement Java, bases de données (JMerise, PhpMyAdmin) et création de sites web. Deux projets en sont sortis : un Puissance 4 en Java et un site vitrine sous Wix Studio.",
+      actions: [{ label: '♟️ Fiche Puissance 4', app: 'proj-puissance4' }, { label: '🌐 Fiche site Wix', app: 'proj-wix' }] },
+    { id: 'atelier', kind: 'shop', name: 'Atelier PC', sub: 'depuis 2022', ico: '🔧',
+      x: 4, y: 14, w: 6, h: 6, wall: '#c9b08a', roof: '#7a4b2a', sign: 'ATELIER PC',
+      text: "Depuis 2022, je monte, répare et fais évoluer des PC pour mon entourage : assemblage, installation de Windows et des pilotes, réglages BIOS/UEFI, diagnostic de pannes. Une méthode : isoler, tester, ne changer qu'une variable à la fois.",
+      actions: [{ label: '🔧 Fiche montage PC', app: 'proj-montage' }] },
+    { id: 'serveurs', kind: 'dc', name: 'Salle serveurs', sub: 'mes compétences', ico: '🖧',
+      x: 13, y: 14, w: 6, h: 6, wall: '#3a4252', roof: '#262c38', sign: 'SALLE SERVEURS',
+      text: "Ce que je pratique : Windows Server et Active Directory, TCP/IP et adressage, Linux, VLAN, DHCP/DNS, virtualisation, sécurité réseau et labs TryHackMe. Côté développement : Java, SQL, HTML/CSS/JS et Git.",
+      actions: [{ label: '▶_ Ouvrir le terminal', app: 'terminal' }, { label: '🖧 Calculateur IP', app: 'subnet' }] },
+    { id: 'netscan', kind: 'lab', name: 'Labo NetScan', sub: 'projet phare · BTS SIO', ico: '📡',
+      x: 36, y: 14, w: 8, h: 6, wall: '#16202c', roof: '#0e151d', sign: 'NETSCAN',
+      text: "Mon projet phare : le « Photomath du réseau ». On photographie un switch, un routeur ou un schéma de TP, et l'appli dessine le schéma avec le nom des ports, propose la configuration, pose le diagnostic et détaille le raisonnement.",
+      actions: [{ label: '📡 Fiche NetScan', app: 'proj-netscan' }, { label: 'Essayer NetScan ↗', href: 'https://grfz9.github.io/NetScan/' }] },
+    { id: 'chantier', kind: 'site', name: 'Chantier Moncocol', sub: 'Aubervilliers', ico: '🚧',
+      x: 4, y: 25, w: 9, h: 5, sign: 'CHANTIER',
+      text: "Juillet – août 2026 : ouvrier travaux publics en intérim. Chantiers de voirie et travaux routiers : maçonnerie, conduite d'engins. Rigueur, sécurité et travail en équipe.",
+      actions: [] },
+    { id: 'langues', kind: 'sign', name: 'Panneau des langues', sub: '3 langues', ico: '🗣️',
+      x: 28, y: 26, w: 3, h: 2,
+      text: "Français : C2 (langue natale) · Arabe : B2 (avancé) · Anglais : B1 (intermédiaire).",
+      actions: [] },
+    { id: 'dhl', kind: 'warehouse', name: 'Entrepôt DHL', sub: 'Tremblay-en-France', ico: '📦',
+      x: 34, y: 24, w: 10, h: 6, wall: '#f2c230', roof: '#c8202f', sign: 'DHL',
+      text: "Mai – juin 2024 : stage de technicien de maintenance. Entretien des machines, dépannage et optimisation des équipements de production. Un vrai apprentissage du diagnostic méthodique.",
+      actions: [] }
+  ];
+  const LAKE = { cx: 18.5, cy: 27.5, rx: 3.4, ry: 2.6 };
+
+  // point d'interaction : devant la porte (en bas, au centre)
+  PLACES.forEach(p => {
+    p.doorX = p.x + Math.floor(p.w / 2);
+    p.ix = (p.doorX + .5) * T;
+    p.iy = (p.y + p.h + .55) * T;
+  });
+
+  function rng(seed){
+    return () => {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  let cache = null;
+  function build(){
+    if(cache) return cache;
+    const rand = rng(2027);
+    // 0 herbe · 1 route · 2 chemin · 3 eau · 4 bâtiment · 5 arbre · 6 décor bloquant · 7 décor praticable
+    const g = new Uint8Array(W * H);
+    const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 5 : g[y * W + x];
+    const set = (x, y, v) => { if(x >= 0 && y >= 0 && x < W && y < H) g[y * W + x] = v; };
+
+    ROADS_H.forEach(ry => { for(let x = 1; x < W - 1; x++){ set(x, ry, 1); set(x, ry + 1, 1); } });
+    for(let y = 1; y < H - 1; y++){ set(ROAD_V, y, 1); set(ROAD_V + 1, y, 1); }
+    for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){
+      const dx = (x + .5 - LAKE.cx) / LAKE.rx, dy = (y + .5 - LAKE.cy) / LAKE.ry;
+      if(dx * dx + dy * dy <= 1) set(x, y, 3);
+    }
+    PLACES.forEach(p => {
+      for(let y = p.y; y < p.y + p.h; y++) for(let x = p.x; x < p.x + p.w; x++) set(x, y, p.kind === 'sign' ? 7 : 4);
+      if(p.kind === 'sign'){ set(p.x + 1, p.y + 1, 6); }
+      // chemin de la porte jusqu'à la route la plus proche en dessous
+      const road = ROADS_H.find(r => r >= p.y + p.h);
+      for(let y = p.y + p.h; y < road; y++) if(at(p.doorX, y) === 0) set(p.doorX, y, 2);
+    });
+    // réservé : autour des bâtiments, routes, chemins et du point de départ
+    const reserved = (x, y) => {
+      for(let j = -1; j <= 1; j++) for(let i = -1; i <= 1; i++){ const v = at(x + i, y + j); if(v === 1 || v === 2 || v === 4 || v === 7) return true; }
+      const s = PLACES[0];
+      return Math.abs(x - s.doorX) < 3 && y >= s.y + s.h && y < s.y + s.h + 3;
+    };
+    for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){
+      if(g[y * W + x] !== 0) continue;
+      const border = x === 0 || y === 0 || x === W - 1 || y === H - 1;
+      const edge = x < 3 || y < 1 || x > W - 4 || y > H - 3;
+      if(border || (!reserved(x, y) && rand() < (edge ? .45 : .08))) set(x, y, 5);
+    }
+    const flowers = [];
+    for(let y = 0; y < H; y++) for(let x = 0; x < W; x++)
+      if(g[y * W + x] === 0 && rand() < .07) flowers.push([x * T + 4 + rand() * 24, y * T + 4 + rand() * 24, rand()]);
+
+    const scale = Math.min(1.5, window.devicePixelRatio || 1);
+    const off = document.createElement('canvas');
+    off.width = W * T * scale; off.height = H * T * scale;
+    const c = off.getContext('2d');
+    c.scale(scale, scale);
+    paint(c, g, at, rand, flowers);
+    cache = { grid: g, at, off, scale };
+    return cache;
+  }
+
+  function paint(c, g, at, rand, flowers){
+    // herbe
+    for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){
+      c.fillStyle = (x * 7 + y * 13) % 5 === 0 ? '#2f6a3c' : (x + y) % 2 ? '#356f41' : '#33703f';
+      c.fillRect(x * T, y * T, T, T);
+    }
+    c.fillStyle = '#3f8150';
+    for(let i = 0; i < 900; i++){ const x = rand() * W * T, y = rand() * H * T; c.fillRect(x, y, 2, 4); }
+    // fleurs
+    const fcol = ['#f2e9d0', '#f0c75e', '#e9879a', '#a9c7f5'];
+    flowers.forEach(([x, y, r]) => {
+      if(at(Math.floor(x / T), Math.floor(y / T)) !== 0) return;
+      c.fillStyle = fcol[Math.floor(r * fcol.length)]; c.fillRect(x, y, 3, 3);
+      c.fillStyle = '#ffffff55'; c.fillRect(x + 1, y + 1, 1, 1);
+    });
+    // routes
+    for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){
+      const v = g[y * W + x];
+      if(v === 1){ c.fillStyle = '#3b404b'; c.fillRect(x * T, y * T, T, T); }
+      if(v === 2){ c.fillStyle = '#c4a675'; c.fillRect(x * T, y * T, T, T); c.fillStyle = '#b39463'; c.fillRect(x * T + 4, y * T + 6, 6, 4); c.fillRect(x * T + 18, y * T + 20, 7, 4); }
+    }
+    c.fillStyle = '#4a505d';
+    ROADS_H.forEach(ry => { c.fillRect(T, ry * T, (W - 2) * T, 2); c.fillRect(T, (ry + 2) * T - 2, (W - 2) * T, 2); });
+    c.fillStyle = '#e6d28a';
+    ROADS_H.forEach(ry => { for(let x = 1; x < W - 1; x++){ if(x === ROAD_V || x === ROAD_V + 1) continue; c.fillRect(x * T + 6, (ry + 1) * T - 1, 18, 3); } });
+    for(let y = 1; y < H - 1; y++){ if(ROADS_H.some(r => y === r || y === r + 1)) continue; c.fillRect((ROAD_V + 1) * T - 1, y * T + 6, 3, 18); }
+    // lac
+    c.save();
+    c.fillStyle = '#d7c391';
+    c.beginPath(); c.ellipse(LAKE.cx * T, LAKE.cy * T, LAKE.rx * T + 6, LAKE.ry * T + 6, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#2b6e9b';
+    c.beginPath(); c.ellipse(LAKE.cx * T, LAKE.cy * T, LAKE.rx * T - 2, LAKE.ry * T - 2, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#3f87b6';
+    c.beginPath(); c.ellipse(LAKE.cx * T - 10, LAKE.cy * T - 8, LAKE.rx * T - 26, LAKE.ry * T - 24, 0, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#9fd0ef88'; c.lineWidth = 2;
+    for(let i = 0; i < 6; i++){
+      const x = (LAKE.cx - 2 + rand() * 4) * T, y = (LAKE.cy - 1.4 + rand() * 2.8) * T;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + 12, y); c.stroke();
+    }
+    c.restore();
+    // lampadaires le long des routes
+    ROADS_H.forEach(ry => {
+      for(let x = 3; x < W - 3; x += 6){
+        if(at(x, ry - 1) !== 0) continue;
+        c.fillStyle = '#00000033'; c.fillRect(x * T + 14, ry * T - 4, 8, 3);
+        c.fillStyle = '#2b2f38'; c.fillRect(x * T + 15, ry * T - 26, 3, 24);
+        c.fillStyle = '#ffe6a3'; c.fillRect(x * T + 12, ry * T - 30, 9, 5);
+      }
+    });
+    PLACES.forEach(p => drawPlace(c, p));
+    // arbres, du haut vers le bas pour que les feuillages se recouvrent bien
+    for(let y = 0; y < H; y++) for(let x = 0; x < W; x++) if(g[y * W + x] === 5) tree(c, x * T, y * T, rand);
+  }
+
+  function tree(c, x, y, rand){
+    const s = .85 + rand() * .3, cx = x + 16, cy = y + 12;
+    c.fillStyle = '#00000038'; c.beginPath(); c.ellipse(cx + 2, y + 27, 11 * s, 4, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#5b3a22'; c.fillRect(cx - 2, y + 16, 5, 11);
+    const dark = rand() < .5 ? '#1f5130' : '#235a33';
+    c.fillStyle = dark; c.beginPath(); c.arc(cx, cy, 12 * s, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#2e7240'; c.beginPath(); c.arc(cx - 3, cy - 3, 8 * s, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#3e8a4f'; c.beginPath(); c.arc(cx - 5, cy - 6, 3.5 * s, 0, Math.PI * 2); c.fill();
+  }
+
+  function label(c, text, cx, y, bg = '#11161f', fg = '#f4f1e8'){
+    c.font = 'bold 10px "JetBrains Mono", ui-monospace, monospace';
+    const w = Math.ceil(c.measureText(text).width) + 12;
+    c.fillStyle = '#00000055'; c.fillRect(cx - w / 2 + 2, y + 2, w, 15);
+    c.fillStyle = bg; c.fillRect(cx - w / 2, y, w, 15);
+    c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(text, cx, y + 8);
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  }
+
+  function drawPlace(c, p){
+    const x = p.x * T, y = p.y * T, w = p.w * T, h = p.h * T, cx = x + w / 2, dx = p.doorX * T;
+    if(p.kind === 'sign'){
+      c.fillStyle = '#00000040'; c.fillRect(x + 10, y + 58, w - 14, 5);
+      c.fillStyle = '#6b4526'; c.fillRect(x + 20, y + 30, 5, 30); c.fillRect(w + x - 25, y + 30, 5, 30);
+      c.fillStyle = '#8a5a33'; c.fillRect(x + 6, y + 8, w - 12, 30);
+      c.fillStyle = '#a7703f'; c.fillRect(x + 8, y + 10, w - 16, 26);
+      c.font = 'bold 9px "JetBrains Mono", monospace'; c.textAlign = 'center';
+      c.fillStyle = '#2a1a0d'; c.fillText('FR · AR · EN', cx, y + 22);
+      c.fillText('C2  B2  B1', cx, y + 32); c.textAlign = 'left';
+      return;
+    }
+    if(p.kind === 'site'){
+      c.fillStyle = '#7c5b3b'; c.fillRect(x, y, w, h);
+      c.fillStyle = '#6a4c30';
+      for(let i = 0; i < 30; i++) c.fillRect(x + (i * 53) % (w - 8), y + (i * 37) % (h - 6), 8, 4);
+      // engin
+      c.fillStyle = '#00000040'; c.fillRect(x + 40, y + 96, 74, 8);
+      c.fillStyle = '#f0b429'; c.fillRect(x + 40, y + 62, 56, 34); c.fillRect(x + 62, y + 44, 30, 22);
+      c.fillStyle = '#9fd3f0'; c.fillRect(x + 68, y + 49, 18, 12);
+      c.fillStyle = '#2b2f38'; c.fillRect(x + 36, y + 92, 64, 10);
+      c.strokeStyle = '#f0b429'; c.lineWidth = 6; c.beginPath(); c.moveTo(x + 96, y + 66); c.lineTo(x + 130, y + 40); c.lineTo(x + 150, y + 70); c.stroke();
+      c.fillStyle = '#d99a1c'; c.fillRect(x + 142, y + 66, 18, 12);
+      // tas de sable et cônes
+      c.fillStyle = '#c9a56b'; c.beginPath(); c.ellipse(x + 220, y + 110, 40, 20, 0, Math.PI, 0); c.fill();
+      [[x + 190, y + 40], [x + 230, y + 50], [x + 260, y + 30]].forEach(([a, b]) => {
+        c.fillStyle = '#ff7a1a'; c.beginPath(); c.moveTo(a, b + 16); c.lineTo(a + 6, b); c.lineTo(a + 12, b + 16); c.fill();
+        c.fillStyle = '#fff'; c.fillRect(a + 3, b + 8, 6, 2);
+      });
+      // barrières, sauf le portail en bas
+      for(let i = 0; i < p.w; i++){
+        [y, y + h - 8].forEach((by, k) => {
+          if(k === 1 && p.x + i === p.doorX) return;
+          c.fillStyle = (i % 2) ? '#f4f1e8' : '#e8541e'; c.fillRect(x + i * T, by, T, 8);
+        });
+      }
+      for(let j = 0; j < p.h; j++){ c.fillStyle = (j % 2) ? '#f4f1e8' : '#e8541e'; c.fillRect(x, y + j * T, 8, T); c.fillRect(x + w - 8, y + j * T, 8, T); }
+      label(c, p.sign, cx, y + h + 6, '#e8541e', '#fff');
+      return;
+    }
+    const roofH = p.kind === 'tower' ? 40 : Math.min(h * .45, 84);
+    // ombre
+    c.fillStyle = '#00000045'; c.fillRect(x + 8, y + 10, w, h);
+    // murs
+    c.fillStyle = p.wall; c.fillRect(x, y + roofH - 6, w, h - roofH + 6);
+    c.fillStyle = '#00000022'; c.fillRect(x, y + h - 6, w, 6);
+    // toit
+    c.fillStyle = p.roof; c.fillRect(x - 4, y, w + 8, roofH);
+    c.fillStyle = '#ffffff14'; for(let i = 6; i < roofH; i += 8) c.fillRect(x - 4, y + i, w + 8, 2);
+    c.fillStyle = '#00000030'; c.fillRect(x - 4, y + roofH - 4, w + 8, 4);
+    if(p.kind === 'tower'){
+      c.fillStyle = '#c8d3e0'; c.fillRect(cx - 1, y - 26, 3, 28);
+      c.fillStyle = '#ff5f56'; c.fillRect(cx - 3, y - 30, 7, 5);
+      c.strokeStyle = '#c8d3e0'; c.lineWidth = 2;
+      [10, 18].forEach(r => { c.beginPath(); c.arc(cx, y - 24, r, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); });
+    }
+    if(p.kind === 'dc' || p.kind === 'lab'){
+      c.fillStyle = '#ffffff10'; for(let i = 10; i < w - 10; i += 22) c.fillRect(x + i, y + 10, 12, roofH - 22);
+      c.fillStyle = '#7fb6ff55'; c.fillRect(x + 12, y + 14, 10, 6);
+    }
+    // fenêtres
+    const neon = p.kind === 'lab' ? '#2ee6b6' : p.kind === 'dc' ? '#6fb3ff' : '#a9d6f2';
+    const wy0 = y + roofH + 8, wy1 = y + h - 34;
+    for(let wy = wy0; wy <= wy1; wy += 26){
+      for(let wx = x + 10; wx < x + w - 20; wx += 26){
+        if(Math.abs(wx + 8 - (dx + 16)) < 22) continue;
+        c.fillStyle = '#00000040'; c.fillRect(wx - 2, wy - 2, 20, 18);
+        c.fillStyle = neon; c.fillRect(wx, wy, 16, 14);
+        c.fillStyle = '#ffffff55'; c.fillRect(wx + 2, wy + 2, 5, 4);
+      }
+    }
+    if(p.kind === 'warehouse'){
+      c.fillStyle = '#8b8f98'; c.fillRect(x + 14, y + h - 46, 52, 46); c.fillRect(x + w - 66, y + h - 46, 52, 46);
+      c.fillStyle = '#6f737c'; for(let i = 0; i < 46; i += 7){ c.fillRect(x + 14, y + h - 46 + i, 52, 2); c.fillRect(x + w - 66, y + h - 46 + i, 52, 2); }
+    }
+    // porte
+    c.fillStyle = '#3d2a1e'; c.fillRect(dx + 7, y + h - 30, 18, 30);
+    c.fillStyle = '#5a3e2b'; c.fillRect(dx + 9, y + h - 28, 14, 28);
+    c.fillStyle = '#e6c46a'; c.fillRect(dx + 19, y + h - 15, 3, 3);
+    label(c, p.sign, cx, y + roofH - 26, p.kind === 'lab' ? '#0c2a24' : '#11161f', p.kind === 'lab' ? '#2ee6b6' : '#f4f1e8');
+  }
+
+  function solidAt(px, py){
+    const { at } = build();
+    const v = at(Math.floor(px / T), Math.floor(py / T));
+    return v >= 3 && v !== 7;
+  }
+
+  return { T, W, H, PLACES, build, solidAt };
+})();
+
+function mondeApp(){
+  return {
+    title: 'Monde BK/OS', icon: '🗺️', w: 920, h: 640, flush: true, accent: 'var(--c1)',
+    render(body, ctxWin){
+      const { T, W, H, PLACES } = MONDE;
+      const world = MONDE.build();
+      body.innerHTML = `
+        <div class="ow" tabindex="-1">
+          <canvas class="ow-cv" tabindex="0" role="img"
+                  aria-label="Monde ouvert : un quartier en pixel art dont chaque bâtiment présente une partie du parcours de Billal. Le bouton Lieux donne accès à tous les textes."></canvas>
+          <div class="ow-hud">
+            <span class="ow-chip" id="ow-count"></span>
+            <button class="ow-chip ow-btn" type="button" id="ow-list">🗺️ Lieux</button>
+            <button class="ow-chip ow-btn" type="button" id="ow-help" aria-label="Aide">?</button>
+          </div>
+          <div class="ow-prompt" id="ow-prompt" hidden></div>
+          <canvas class="ow-mini" aria-hidden="true"></canvas>
+          <div class="ow-pad" aria-hidden="true">
+            <button type="button" data-dir="up">▲</button><button type="button" data-dir="left">◀</button>
+            <button type="button" data-dir="down">▼</button><button type="button" data-dir="right">▶</button>
+          </div>
+          <button class="ow-act" type="button" id="ow-act" aria-label="Interagir">E</button>
+          <div class="ow-dialog" id="ow-dialog" role="dialog" aria-labelledby="ow-d-title" hidden></div>
+        </div>`;
+
+      const root = $('.ow', body), cv = $('.ow-cv', body), ctx = cv.getContext('2d');
+      const mini = $('.ow-mini', body), mctx = mini.getContext('2d');
+      const miniBase = document.createElement('canvas');
+      const dialog = $('#ow-dialog', body), prompt = $('#ow-prompt', body), count = $('#ow-count', body);
+      const seen = new Set(store.get('monde.vus', []).filter(id => PLACES.some(p => p.id === id)));
+      const home = PLACES[0];
+      const player = { x: home.ix, y: home.iy + 34, dir: 'down', step: 0, moving: false };
+      const keys = new Set();
+      let target = null, near = null, view = { w: 0, h: 0 }, raf = null, last = 0, accent = '#2ee6b6';
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+
+      const readAccent = () => { accent = getComputedStyle(document.documentElement).getPropertyValue('--c1').trim() || '#2ee6b6'; };
+      readAccent();
+
+      function resize(){
+        const r = root.getBoundingClientRect();
+        view = { w: Math.max(200, r.width), h: Math.max(160, r.height) };
+        cv.width = Math.round(view.w * dpr); cv.height = Math.round(view.h * dpr);
+        cv.style.width = view.w + 'px'; cv.style.height = view.h + 'px';
+        const mw = view.w < 520 ? 96 : 144;
+        mini.width = mw * dpr; mini.height = Math.round(mw * H / W) * dpr;
+        mini.style.width = mw + 'px'; mini.style.height = Math.round(mw * H / W) + 'px';
+        miniBase.width = mini.width; miniBase.height = mini.height;
+        const b = miniBase.getContext('2d');
+        b.imageSmoothingEnabled = true;
+        b.drawImage(world.off, 0, 0, miniBase.width, miniBase.height);
+      }
+      const ro = new ResizeObserver(resize);
+      ro.observe(root);
+      resize();
+
+      function updateCount(){
+        count.textContent = `🧭 ${seen.size}/${PLACES.length} lieux découverts`;
+      }
+      updateCount();
+
+      // --- boîte de dialogue ---
+      let dialogOpen = false;
+      function showDialog(html, focusSel){
+        dialog.innerHTML = html;
+        dialog.hidden = false; dialogOpen = true;
+        keys.clear(); target = null;
+        const f = $(focusSel || '.ow-d-close', dialog);
+        if(f) f.focus({ preventScroll: true });
+      }
+      function closeDialog(){
+        if(!dialogOpen) return;
+        dialog.hidden = true; dialogOpen = false;
+        cv.focus({ preventScroll: true });
+        if(seen.size === PLACES.length && !store.get('monde.fini', false)){
+          store.set('monde.fini', true);
+          setTimeout(() => showDialog(`
+            <div class="ow-d-head"><span class="ow-d-ico">🏆</span><div><b id="ow-d-title">Quartier exploré à 100 %</b><small>${PLACES.length} lieux sur ${PLACES.length}</small></div></div>
+            <p>Merci d'avoir fait le tour ! Vous connaissez maintenant tout mon parcours. Une proposition de stage ? Je serais ravi d'en parler.</p>
+            <div class="ow-d-actions"><button type="button" class="btn btn-primary btn-mini" data-ow-app="contact">✉️ Me contacter</button>
+            <button type="button" class="btn btn-ghost btn-mini" data-ow-app="cv">📄 Voir le CV</button></div>
+            <button type="button" class="ow-d-close">Continuer <kbd>E</kbd></button>`), 150);
+        }
+      }
+      function openPlace(p){
+        seen.add(p.id);
+        store.set('monde.vus', [...seen]);
+        updateCount();
+        const acts = p.actions.map((a, i) => `<button type="button" class="btn ${i ? 'btn-ghost' : 'btn-primary'} btn-mini" data-ow-i="${i}">${esc(a.label)}</button>`).join('');
+        showDialog(`
+          <div class="ow-d-head"><span class="ow-d-ico">${p.ico}</span><div><b id="ow-d-title">${esc(p.name)}</b><small>${esc(p.sub)}</small></div></div>
+          <p>${esc(p.text)}</p>
+          ${acts ? `<div class="ow-d-actions">${acts}</div>` : ''}
+          <button type="button" class="ow-d-close">Continuer <kbd>E</kbd></button>`);
+        dialog.dataset.place = p.id;
+      }
+      function showHelp(){
+        showDialog(`
+          <div class="ow-d-head"><span class="ow-d-ico">🗺️</span><div><b id="ow-d-title">Bienvenue dans mon quartier</b><small>un petit monde ouvert</small></div></div>
+          <p>Chaque bâtiment raconte une partie de mon parcours : formation, projets, expériences, certifications. Les lieux marqués d'un <b>!</b> ne sont pas encore visités.</p>
+          <ul class="ow-keys">
+            <li><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd>, <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches pour marcher</li>
+            <li>un clic (ou un appui) sur la carte pour y aller</li>
+            <li><kbd>E</kbd> ou <kbd>Espace</kbd> devant une porte pour entrer</li>
+            <li>le bouton <b>Lieux</b> pour s'y rendre directement</li>
+          </ul>
+          <button type="button" class="ow-d-close">C'est parti <kbd>E</kbd></button>`);
+        delete dialog.dataset.place;
+      }
+      function showList(){
+        const items = PLACES.map(p => `<li><button type="button" class="ow-place${seen.has(p.id) ? ' seen' : ''}" data-go="${p.id}">
+          <span aria-hidden="true">${p.ico}</span><span><b>${esc(p.name)}</b><small>${esc(p.sub)}</small></span><i>${seen.has(p.id) ? '✓' : '!'}</i></button></li>`).join('');
+        showDialog(`
+          <div class="ow-d-head"><span class="ow-d-ico">🧭</span><div><b id="ow-d-title">Lieux du quartier</b><small>choisissez un lieu pour vous y rendre</small></div></div>
+          <ul class="ow-places">${items}</ul>
+          <button type="button" class="ow-d-close">Fermer <kbd>E</kbd></button>`, '.ow-place');
+        delete dialog.dataset.place;
+      }
+      dialog.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if(!b) return;
+        if(b.classList.contains('ow-d-close')) return closeDialog();
+        if(b.dataset.go){
+          const p = PLACES.find(q => q.id === b.dataset.go);
+          player.x = p.ix; player.y = p.iy; player.dir = 'up';
+          closeDialog();
+          openPlace(p);
+          return;
+        }
+        if(b.dataset.owApp){ closeDialog(); WM.launch(b.dataset.owApp); return; }
+        const p = PLACES.find(q => q.id === dialog.dataset.place);
+        const a = p && p.actions[+b.dataset.owI];
+        if(!a) return;
+        if(a.app) WM.launch(a.app);
+        else if(a.href) window.open(a.href, '_blank', 'noopener');
+      });
+      $('#ow-list', body).addEventListener('click', showList);
+      $('#ow-help', body).addEventListener('click', showHelp);
+
+      function interact(){
+        if(dialogOpen) return closeDialog();
+        if(near) openPlace(near);
+      }
+      $('#ow-act', body).addEventListener('click', interact);
+
+      // --- commandes ---
+      const DIRS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+      const active = () => ctxWin.el.contains(document.activeElement) && !ctxWin.el.classList.contains('minimized');
+      const onKeyDown = (e) => {
+        if(!active() || e.ctrlKey || e.metaKey || e.altKey) return;
+        if(e.key === 'Escape'){
+          if(dialogOpen){ e.preventDefault(); e.stopPropagation(); closeDialog(); }
+          return;
+        }
+        if(e.key === 'Tab') return;
+        const onButton = document.activeElement && document.activeElement.tagName === 'BUTTON';
+        if(dialogOpen){
+          if(e.code === 'KeyE' || ((e.key === ' ' || e.key === 'Enter') && !onButton)){ e.preventDefault(); closeDialog(); }
+          if(!onButton || e.code === 'KeyE') e.stopPropagation();
+          return;
+        }
+        if(DIRS[e.code]){ e.preventDefault(); keys.add(DIRS[e.code]); target = null; }
+        else if(e.code === 'KeyE' || ((e.key === ' ' || e.key === 'Enter') && !onButton)){ e.preventDefault(); interact(); }
+        // les raccourcis du site ne se déclenchent pas pendant la partie
+        e.stopPropagation();
+      };
+      const onKeyUp = (e) => { if(DIRS[e.code]) keys.delete(DIRS[e.code]); };
+      const releaseAll = () => keys.clear();
+      window.addEventListener('keydown', onKeyDown, true);
+      window.addEventListener('keyup', onKeyUp);
+      window.addEventListener('blur', releaseAll);
+
+      const toWorld = (e) => {
+        const r = cv.getBoundingClientRect();
+        return { x: e.clientX - r.left + cam.x, y: e.clientY - r.top + cam.y };
+      };
+      cv.addEventListener('pointerdown', (e) => {
+        cv.focus({ preventScroll: true });
+        if(dialogOpen) return;
+        const w = toWorld(e);
+        // clic sur un bâtiment : on marche jusqu'à sa porte
+        const hit = PLACES.find(p => w.x >= p.x * T && w.x <= (p.x + p.w) * T && w.y >= p.y * T && w.y <= (p.y + p.h + 1) * T);
+        target = hit ? { x: hit.ix, y: hit.iy, place: hit } : w;
+      });
+      $$('.ow-pad button', body).forEach(b => {
+        const d = b.dataset.dir;
+        b.addEventListener('pointerdown', (e) => { e.preventDefault(); if(!dialogOpen){ keys.add(d); target = null; } });
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => keys.delete(d)));
+      });
+
+      // --- déplacement ---
+      const HB = { w: 16, h: 10 };   // boîte de collision, aux pieds
+      const blocked = (x, y) => {
+        const l = x - HB.w / 2, r = x + HB.w / 2, t = y - HB.h, b = y;
+        return MONDE.solidAt(l, t) || MONDE.solidAt(r, t) || MONDE.solidAt(l, b) || MONDE.solidAt(r, b);
+      };
+      function update(dt){
+        let vx = 0, vy = 0;
+        if(keys.has('left')) vx -= 1;
+        if(keys.has('right')) vx += 1;
+        if(keys.has('up')) vy -= 1;
+        if(keys.has('down')) vy += 1;
+        if(!vx && !vy && target){
+          const dx = target.x - player.x, dy = target.y - player.y, d = Math.hypot(dx, dy);
+          if(d < 4){
+            const p = target.place; target = null;
+            if(p){ player.dir = 'up'; openPlace(p); }
+          } else { vx = dx / d; vy = dy / d; }
+        }
+        player.moving = !!(vx || vy);
+        if(!player.moving) return;
+        const len = Math.hypot(vx, vy), speed = 150 * dt;
+        vx = vx / len * speed; vy = vy / len * speed;
+        if(Math.abs(vx) > Math.abs(vy)) player.dir = vx < 0 ? 'left' : 'right'; else player.dir = vy < 0 ? 'up' : 'down';
+        const before = { x: player.x, y: player.y };
+        if(!blocked(player.x + vx, player.y)) player.x += vx;
+        if(!blocked(player.x, player.y + vy)) player.y += vy;
+        // bloqué en allant vers une cible : on abandonne
+        if(target && player.x === before.x && player.y === before.y) target = null;
+        player.step += dt * 9;
+      }
+
+      // --- rendu ---
+      const cam = { x: 0, y: 0 };
+      function drawPlayer(x, y){
+        const f = player.moving ? Math.floor(player.step) % 2 : 0;
+        ctx.fillStyle = '#00000050';
+        ctx.beginPath(); ctx.ellipse(x, y, 9, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+        // jambes
+        ctx.fillStyle = '#1f2633';
+        ctx.fillRect(x - 6, y - 9 - (f ? 1 : 0), 5, 9 - (f ? 0 : 1));
+        ctx.fillRect(x + 1, y - 9 - (f ? 0 : 1), 5, 9 - (f ? 1 : 0));
+        // corps
+        ctx.fillStyle = accent; ctx.fillRect(x - 8, y - 22, 16, 14);
+        ctx.fillStyle = '#00000030'; ctx.fillRect(x - 8, y - 10, 16, 2);
+        // bras
+        ctx.fillStyle = '#c68b5f';
+        ctx.fillRect(x - 10, y - 20 + (f ? 1 : 0), 3, 9); ctx.fillRect(x + 7, y - 20 + (f ? 0 : 1), 3, 9);
+        // tête
+        ctx.fillStyle = '#c68b5f'; ctx.fillRect(x - 6, y - 33, 12, 12);
+        ctx.fillStyle = '#1b1715'; ctx.fillRect(x - 7, y - 35, 14, 5);
+        if(player.dir === 'left') ctx.fillRect(x + 2, y - 33, 5, 6);
+        if(player.dir === 'right') ctx.fillRect(x - 7, y - 33, 5, 6);
+        if(player.dir === 'up') ctx.fillRect(x - 7, y - 33, 14, 9);
+        if(player.dir !== 'up'){
+          ctx.fillStyle = '#1b1715';
+          const ox = player.dir === 'left' ? -2 : player.dir === 'right' ? 2 : 0;
+          ctx.fillRect(x - 3 + ox, y - 27, 2, 2); ctx.fillRect(x + 2 + ox, y - 27, 2, 2);
+        }
+      }
+      function marker(p, t){
+        const x = p.ix - cam.x, y = (p.kind === 'sign' ? p.y * T - 6 : p.y * T + 6) - cam.y + Math.sin(t / 260 + p.ix) * 3;
+        if(seen.has(p.id)){
+          ctx.fillStyle = '#0b1118cc'; ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = accent; ctx.font = 'bold 10px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('✓', x, y + 1);
+        } else {
+          ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0b1118'; ctx.font = 'bold 13px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('!', x, y + 1);
+        }
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      }
+      function render(t){
+        const ww = W * T, wh = H * T;
+        cam.x = ww <= view.w ? (ww - view.w) / 2 : Math.max(0, Math.min(ww - view.w, player.x - view.w / 2));
+        cam.y = wh <= view.h ? (wh - view.h) / 2 : Math.max(0, Math.min(wh - view.h, player.y - view.h / 2));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.imageSmoothingEnabled = false;
+        ctx.fillStyle = '#1d4a2a'; ctx.fillRect(0, 0, view.w, view.h);
+        const s = world.scale;
+        ctx.drawImage(world.off, Math.max(0, cam.x) * s, Math.max(0, cam.y) * s, view.w * s, view.h * s,
+          Math.max(0, -cam.x), Math.max(0, -cam.y), view.w, view.h);
+        PLACES.forEach(p => marker(p, t));
+        drawPlayer(Math.round(player.x - cam.x), Math.round(player.y - cam.y));
+        // indication du lieu proche
+        near = PLACES.find(p => Math.hypot(p.ix - player.x, p.iy - player.y) < 30) || null;
+        const label = near && !dialogOpen ? `${touch ? 'E' : 'E · Espace'} — ${near.kind === 'sign' ? 'lire' : 'entrer'} : ${near.name}` : '';
+        if(prompt.textContent !== label){ prompt.textContent = label; prompt.hidden = !label; }
+        // mini-carte
+        const k = (mini.width / dpr) / ww;
+        mctx.setTransform(1, 0, 0, 1, 0, 0);
+        mctx.drawImage(miniBase, 0, 0);
+        mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        mctx.strokeStyle = '#ffffffcc'; mctx.lineWidth = 1;
+        mctx.strokeRect(Math.max(0, cam.x) * k + .5, Math.max(0, cam.y) * k + .5, Math.min(view.w, ww) * k - 1, Math.min(view.h, wh) * k - 1);
+        PLACES.forEach(p => { if(!seen.has(p.id)){ mctx.fillStyle = accent; mctx.fillRect(p.ix * k - 2, p.iy * k - 4, 4, 4); } });
+        mctx.fillStyle = '#fff'; mctx.beginPath(); mctx.arc(player.x * k, player.y * k, 2.5, 0, Math.PI * 2); mctx.fill();
+      }
+      const touch = window.matchMedia('(pointer: coarse)').matches;
+      function loop(t){
+        raf = requestAnimationFrame(loop);
+        if(ctxWin.el.classList.contains('minimized')){ last = t; return; }
+        const dt = Math.min(.05, (t - (last || t)) / 1000);
+        last = t;
+        if(!dialogOpen) update(dt);
+        render(t);
+      }
+      raf = requestAnimationFrame(loop);
+      window.addEventListener('bkos:theme', readAccent);
+
+      if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      cv.focus({ preventScroll: true });
+      if(!seen.size) showHelp();
+
+      return () => {
+        cancelAnimationFrame(raf);
+        ro.disconnect();
+        window.removeEventListener('keydown', onKeyDown, true);
+        window.removeEventListener('keyup', onKeyUp);
+        window.removeEventListener('blur', releaseAll);
+        window.removeEventListener('bkos:theme', readAccent);
+      };
+    }
+  };
+}
+
+/* aperçu du monde sur la carte du labo, dessiné une fois quand il devient visible */
+function mondePreview(){
+  const cv = $('#world-preview');
+  if(!cv) return;
+  const io = new IntersectionObserver((en) => {
+    if(!en[0].isIntersecting) return;
+    io.disconnect();
+    const world = MONDE.build();
+    const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    const c = cv.getContext('2d');
+    c.imageSmoothingEnabled = true;
+    // cadrage centré sur la maison, à mi-échelle
+    const s = world.scale, zoom = .5, sw = r.width / zoom, sh = r.height / zoom;
+    const home = MONDE.PLACES[0];
+    const sx = Math.max(0, Math.min(MONDE.W * MONDE.T - sw, home.ix - sw / 2));
+    const sy = Math.max(0, Math.min(MONDE.H * MONDE.T - sh, home.iy - sh / 2));
+    c.drawImage(world.off, sx * s, sy * s, sw * s, sh * s, 0, 0, cv.width, cv.height);
+  }, { rootMargin: '200px' });
+  io.observe(cv);
+}
+
 /* --- Registre des applications --- */
 const APPS = {
   terminal:   terminalApp,
   subnet:     subnetApp,
   puissance4: puissance4App,
   invaders:   invadersApp,
+  monde:      mondeApp,
   cv:         cvApp,
   contact:    contactApp,
   settings:   settingsApp,
@@ -1267,7 +1888,7 @@ function wireLaunchers(){
 }
 
 function shortcuts(){
-  const map = { t: 'terminal', p: 'puissance4', i: 'subnet', c: 'contact' };
+  const map = { t: 'terminal', p: 'puissance4', i: 'subnet', c: 'contact', m: 'monde' };
   window.addEventListener('keydown', (e) => {
     if(e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = document.activeElement && document.activeElement.tagName;
@@ -1489,6 +2110,7 @@ function commandPalette(){
     { g: 'Sections', ico: '07', label: 'Contact',               run: go('contact') },
     { g: 'Applications', ico: '▶_', label: 'Terminal',          hint: 'T', run: app('terminal') },
     { g: 'Applications', ico: '🖧', label: 'Calculateur IP / CIDR', hint: 'I', run: app('subnet') },
+    { g: 'Applications', ico: '🗺️', label: 'Explorer le monde BK/OS', hint: 'M', keywords: 'jeu open world carte', run: app('monde') },
     { g: 'Applications', ico: '♟️', label: 'Jouer à Puissance 4', hint: 'P', run: app('puissance4') },
     { g: 'Applications', ico: '📄', label: 'Lire le CV',         run: app('cv') },
     { g: 'Applications', ico: '✉️', label: 'Écrire un message',  hint: 'C', run: app('contact') },
@@ -1607,6 +2229,7 @@ clock();
 marquee();
 labTerminal();
 themeQuick();
+mondePreview();
 cardSpotlight();
 scrollSpy();
 copyButtons();

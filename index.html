@@ -320,6 +320,15 @@
       <div class="theme-quick" id="theme-quick" role="group" aria-label="Choisir un thème"></div>
       <button class="lab-go lab-go-btn" type="button" data-app="settings">personnaliser <span>→</span></button>
     </article>
+    <article class="card lab-card lab-world-card" style="--ac:var(--c1)">
+      <div class="lw-body">
+        <div class="lab-top"><div class="lab-ico" aria-hidden="true">🗺️</div><kbd class="lab-key">M</kbd></div>
+        <h3>Monde BK/OS <span class="lw-new">nouveau</span></h3>
+        <p>Un petit monde ouvert en pixel art : promenez-vous dans mon quartier et entrez dans chaque bâtiment pour découvrir mon parcours, du lycée Voillaume au labo NetScan.</p>
+        <button class="lab-go lab-go-btn lab-stretch" type="button" data-app="monde">explorer <span>→</span></button>
+      </div>
+      <div class="lw-preview" aria-hidden="true"><canvas id="world-preview"></canvas></div>
+    </article>
   </div>
 </section>
 
@@ -572,6 +581,7 @@
       <span><kbd>T</kbd> terminal</span>
       <span><kbd>I</kbd> calculateur IP</span>
       <span><kbd>C</kbd> message</span>
+      <span><kbd>M</kbd> monde ouvert</span>
     </div>
   </div>
   <div class="wrap foot-bottom">
@@ -588,6 +598,7 @@
 <nav class="dock" id="dock" aria-label="Lanceur d'applications">
   <button class="dock-item" data-app="terminal"   style="--dc:var(--c1)">▶_<span class="tip">Terminal</span></button>
   <button class="dock-item" data-app="subnet"     style="--dc:var(--c2)">🖧<span class="tip">Calculateur IP</span></button>
+  <button class="dock-item" data-app="monde"      style="--dc:var(--c1)">🗺️<span class="tip">Monde BK/OS</span></button>
   <span class="dock-sep"></span>
   <button class="dock-item" data-app="cv"         style="--dc:var(--c3)">📄<span class="tip">CV</span></button>
   <button class="dock-item" data-app="contact"    style="--dc:var(--c1)">✉️<span class="tip">Contact</span></button>

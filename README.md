@@ -19,6 +19,7 @@ redimensionnables et empilables**, lancées depuis le dock en bas de l'écran.
 | 🖧 Calculateur IP / CIDR | Adresse réseau, broadcast, masque générique, plage d'hôtes, classe et type d'adresse |
 | ♟️ Puissance 4 | Portage web du projet Java, avec une IA minimax à élagage alpha-bêta en 3 niveaux |
 | 👾 Space Invaders | Jeu canvas, clavier ou tactile |
+| 🗺️ Monde BK/OS | Petit monde ouvert en pixel art : 10 lieux (lycée, IUT, labo NetScan, DHL…) qui racontent le parcours, mini-carte, téléportation, clavier, souris ou tactile |
 | 📄 CV · ✉️ Contact · ◐ Thèmes | Lecteur PDF intégré, formulaire mailto, et 5 thèmes de couleurs |
 
 ## Fonctionnalités
@@ -28,7 +29,7 @@ redimensionnables et empilables**, lancées depuis le dock en bas de l'écran.
 - Fond animé : maillage réseau en canvas, halos colorés, halo de souris
 - Animations d'apparition au scroll, compteurs et jauges de compétences
 - Palette de commandes `Ctrl K` / `⌘ K` : sections, applications, projets, thèmes et liens, au clavier
-- Raccourcis clavier : `T` terminal · `P` Puissance 4 · `I` calculateur IP · `Échap` fermer
+- Raccourcis clavier : `T` terminal · `P` Puissance 4 · `I` calculateur IP · `M` monde ouvert · `Échap` fermer
 - Grilles « bento », jauges en anneaux, halo qui suit le pointeur sur les cartes, carte de profil inclinable
 - Projets illustrés : captures réelles de NetScan (`img/projets/`) et illustrations SVG faites main
 - Section active et progression de lecture dans la barre de navigation, heure de Paris en direct
