@@ -30,7 +30,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jetbrains-mono-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=5">
 <script>
 /* choix de l'écran de départ, avant le premier affichage (pas de flash) :
    accueil au premier passage, sinon le dernier mode choisi.
@@ -68,7 +68,7 @@
     <div class="gate-choices">
       <button type="button" class="gate-choice gate-main" data-gate="monde">
         <span class="gate-ico" aria-hidden="true">🗺️</span>
-        <span class="gate-t"><b>Visiter mon village</b><small>Un petit monde à explorer, comme un jeu. Aucune expérience nécessaire : un bouton vous guide d'un lieu à l'autre. Environ 3 minutes.</small></span>
+        <span class="gate-t"><b>Explorer le portfolio interactif</b><small>Découvrez mon parcours à travers quatre espaces d’exposition interactifs : profil, compétences, projets et expériences.</small></span>
         <span class="gate-arrow" aria-hidden="true">➜</span>
       </button>
       <button type="button" class="gate-choice" data-gate="classique">
@@ -81,7 +81,7 @@
       <a href="CV_Billal_KAAMOUCHI.pdf" target="_blank" rel="noopener">mon CV (PDF)</a> ·
       <a href="mailto:billalkaamouchi@gmail.com">billalkaamouchi@gmail.com</a></p>
   </div>
-  <p class="gate-wait" aria-live="polite">Chargement du village…</p>
+  <p class="gate-wait" aria-live="polite">Chargement de la visite interactive…</p>
 </div>
 
 <!-- ============ Séquence de démarrage ============ -->
@@ -114,7 +114,7 @@
       <button class="cmdk-btn" type="button" data-cmdk aria-label="Ouvrir la palette de commandes" aria-keyshortcuts="Control+K Meta+K">
         <span class="cmdk-ico" aria-hidden="true">⌕</span><span class="cmdk-label">Rechercher</span><kbd class="cmdk-kbd">Ctrl K</kbd>
       </button>
-      <button class="btn btn-ghost btn-mini nav-village" type="button" data-app="monde" title="Visiter le portfolio en mode village (touche M)"><span aria-hidden="true">🗺️</span> Village</button>
+      <button class="btn btn-ghost btn-mini nav-village" type="button" data-app="monde" title="Ouvrir la visite interactive (touche M)"><span aria-hidden="true">🗺️</span> Visite</button>
       <button class="icon-btn" data-app="terminal" title="Ouvrir le terminal (touche T)" aria-label="Ouvrir le terminal">▶_</button>
       <button class="icon-btn" data-app="settings" title="Thèmes &amp; effets" aria-label="Thèmes et effets">◐</button>
       <a class="btn btn-ghost btn-mini" href="CV_Billal_KAAMOUCHI.pdf" target="_blank" rel="noopener">CV ↗</a>
@@ -136,10 +136,10 @@
       <div class="cta-row reveal">
         <a class="btn btn-primary" href="#contact">Me contacter <span class="btn-arrow" aria-hidden="true">→</span></a>
         <a class="btn btn-ghost" href="CV_Billal_KAAMOUCHI.pdf" target="_blank" rel="noopener">📄 CV (PDF)</a>
-        <button class="btn btn-ghost" type="button" data-app="monde">🗺️ Visiter en mode village</button>
+        <button class="btn btn-ghost" type="button" data-app="monde">🗺️ Explorer le portfolio interactif</button>
       </div>
       <div class="stats reveal stagger">
-        <div class="stat" style="--sc:var(--c1)"><b data-count="14">0</b><span>lieux dans le village</span></div>
+        <div class="stat" style="--sc:var(--c1)"><b data-count="4">0</b><span>espaces d’exposition</span></div>
         <div class="stat" style="--sc:var(--c2)"><b data-count="2">0</b><span>certifications Cisco</span></div>
         <div class="stat" style="--sc:var(--c3)"><b data-count="3">0</b><span>langues parlées</span></div>
         <div class="stat" style="--sc:var(--c4)"><b data-count="4">0</b><span>projets réalisés</span></div>
@@ -365,8 +365,8 @@
     <article class="card lab-card lab-world-card" style="--ac:var(--c1)">
       <div class="lw-body">
         <div class="lab-top"><div class="lab-ico" aria-hidden="true">🗺️</div><kbd class="lab-key">M</kbd></div>
-        <h3>Le village <span class="lw-new">nouveau</span></h3>
-        <p>Tout ce portfolio, en version monde ouvert : 14 lieux à visiter, du lycée Voillaume au labo NetScan, avec une visite guidée et des explications en clair. Clavier, souris ou tactile.</p>
+        <h3>Portfolio interactif <span class="lw-new">nouveau</span></h3>
+        <p>Quatre espaces d’exposition regroupent mon profil, mes compétences, mes projets et mes expériences. Explorez les galeries librement ou suivez la visite guidée.</p>
         <button class="lab-go lab-go-btn lab-stretch" type="button" data-app="monde">explorer <span>→</span></button>
       </div>
       <div class="lw-preview" aria-hidden="true"><canvas id="world-preview"></canvas></div>
@@ -622,7 +622,7 @@
       <span><kbd>T</kbd> terminal</span>
       <span><kbd>I</kbd> calculateur IP</span>
       <span><kbd>C</kbd> message</span>
-      <span><kbd>M</kbd> mode village</span>
+      <span><kbd>M</kbd> visite interactive</span>
     </div>
   </div>
   <div class="wrap foot-bottom">
@@ -639,13 +639,13 @@
 <nav class="dock" id="dock" aria-label="Lanceur d'applications">
   <button class="dock-item" data-app="terminal"   style="--dc:var(--c1)">▶_<span class="tip">Terminal</span></button>
   <button class="dock-item" data-app="subnet"     style="--dc:var(--c2)">🖧<span class="tip">Calculateur IP</span></button>
-  <button class="dock-item" data-app="monde"      style="--dc:var(--c1)">🗺️<span class="tip">Mode village</span></button>
+  <button class="dock-item" data-app="monde"      style="--dc:var(--c1)">🗺️<span class="tip">Visite interactive</span></button>
   <span class="dock-sep"></span>
   <button class="dock-item" data-app="cv"         style="--dc:var(--c3)">📄<span class="tip">CV</span></button>
   <button class="dock-item" data-app="contact"    style="--dc:var(--c1)">✉️<span class="tip">Contact</span></button>
   <button class="dock-item" data-app="settings"   style="--dc:var(--c2)">◐<span class="tip">Thèmes</span></button>
 </nav>
 
-<script src="app.js" defer></script>
+<script src="app.js?v=5" defer></script>
 </body>
 </html>

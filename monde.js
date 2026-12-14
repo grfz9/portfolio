@@ -15,9 +15,9 @@ const { store, esc } = K;
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
-const T = 32, W = 48, H = 44;
-const ROADS_H = [11, 22, 31, 40];   // chaque route fait deux tuiles de haut
-const ROAD_V = 23;                  // et deux de large
+const T = 32, W = 28, H = 24;
+const ROADS_H = [11, 21];   // chaque route fait deux tuiles de haut
+const ROAD_V = 13;                  // et deux de large
 
 /* ---------- 1. Contenu des lieux ----------
    tag : ce que le lieu présente, en un mot, affiché au-dessus du bâtiment
@@ -26,7 +26,7 @@ const bar = (label, v, note = '') =>
   `<div class="wd-bar"><span>${label}${note ? ` <small>${note}</small>` : ''}</span><i><b style="width:${v}%"></b></i></div>`;
 const gloss = (rows) => `<dl class="wd-gloss">${rows.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl>`;
 
-const PLACES = [
+const EXHIBITS = [
   { id: 'maison', kind: 'house', name: 'Chez Billal', tag: 'Qui suis-je ?', sub: 'Sevran (93) · Île-de-France', ico: '🏠', section: 'top',
     x: 27, y: 14, w: 6, h: 6, wall: '#e3d3b4', roof: '#b4493a', sign: 'CHEZ BILLAL',
     html: `<p class="wd-lead">Je m'appelle <b>Billal Kaamouchi</b>. Je suis en 2<sup>e</sup> année de <b>BTS SIO, option SISR</b>, au lycée Voillaume d'Aulnay-sous-Bois.</p>
@@ -172,9 +172,15 @@ const PLACES = [
 ];
 
 // ordre de la visite guidée : du plus important au moins important pour un recruteur
-const TOUR = ['maison', 'serveurs', 'netscan', 'cisco', 'lycee', 'iut', 'dhl', 'atelier', 'arcade', 'chantier', 'bureau', 'langues', 'cv', 'poste'];
+const exhibitById = id => EXHIBITS.find(p => p.id === id);
+const PLACES = [
+  { id:'accueil', kind:'office', name:'Accueil & profil', tag:'Accueil', sub:'Présentation, CV et coordonnées', ico:'01', section:'top', x:3,y:3,w:8,h:6,wall:'#d3d9dc',roof:'#34485c',sign:'ACCUEIL', exhibits:['maison','cv','langues','poste'], intro:"Bienvenue. Je vous présente le profil de Billal, son parcours en BTS SIO SISR, son CV et ses coordonnées. Choisissez un espace d’exposition." },
+  { id:'competences', kind:'dc', name:'Mes compétences', tag:'Compétences', sub:'Systèmes, réseaux et certifications', ico:'02', section:'competences', x:17,y:3,w:8,h:6,wall:'#60758a',roof:'#24394b',sign:'COMPÉTENCES', exhibits:['serveurs','cisco'], intro:"Découvrez les compétences techniques de Billal : administration système, réseaux, cybersécurité, développement et assistance informatique. Les certifications Cisco sont également présentées ici." },
+  { id:'projets', kind:'lab', name:'Mes projets', tag:'Projets', sub:'Réalisations et démonstrations', ico:'03', section:'projets', x:3,y:14,w:8,h:6,wall:'#43566a',roof:'#182837',sign:'PROJETS', exhibits:['netscan','atelier','iut','arcade'], intro:"Cette galerie présente les réalisations de Billal : NetScan, montage et diagnostic de PC, projets de développement et démonstrations interactives. Sélectionnez une exposition pour en savoir plus." },
+  { id:'experiences', kind:'office', name:'Mes expériences', tag:'Expériences', sub:'Formations et parcours professionnel', ico:'04', section:'parcours', x:17,y:14,w:8,h:6,wall:'#c0b9a7',roof:'#485464',sign:'EXPÉRIENCES', exhibits:['lycee','iut','dhl','chantier','bureau'], intro:"Je vous invite à découvrir le parcours de formation de Billal et ses expériences professionnelles, de la maintenance industrielle aux travaux publics." }
+];
+const TOUR = PLACES.map(p => p.id);
 const byId = (id) => PLACES.find(p => p.id === id);
-const LAKE = { cx: 18.5, cy: 27.5, rx: 3.4, ry: 2.6 };
 
 // point d'interaction : devant la porte (en bas, au centre)
 PLACES.forEach(p => {
@@ -205,10 +211,6 @@ function build(){
 
   ROADS_H.forEach(ry => { for(let x = 1; x < W - 1; x++){ set(x, ry, 1); set(x, ry + 1, 1); } });
   for(let y = 1; y < H - 1; y++){ set(ROAD_V, y, 1); set(ROAD_V + 1, y, 1); }
-  for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){
-    const dx = (x + .5 - LAKE.cx) / LAKE.rx, dy = (y + .5 - LAKE.cy) / LAKE.ry;
-    if(dx * dx + dy * dy <= 1) set(x, y, 3);
-  }
   PLACES.forEach(p => {
     for(let y = p.y; y < p.y + p.h; y++) for(let x = p.x; x < p.x + p.w; x++) set(x, y, p.kind === 'sign' ? 7 : 4);
     if(p.kind === 'sign') set(p.x + 1, p.y + 1, 6);
@@ -265,20 +267,6 @@ function paint(c, g, at, rand, flowers){
   c.fillStyle = '#e6d28a';
   ROADS_H.forEach(ry => { for(let x = 1; x < W - 1; x++){ if(x === ROAD_V || x === ROAD_V + 1) continue; c.fillRect(x * T + 6, (ry + 1) * T - 1, 18, 3); } });
   for(let y = 1; y < H - 1; y++){ if(ROADS_H.some(r => y === r || y === r + 1)) continue; c.fillRect((ROAD_V + 1) * T - 1, y * T + 6, 3, 18); }
-  // lac
-  c.save();
-  c.fillStyle = '#d7c391';
-  c.beginPath(); c.ellipse(LAKE.cx * T, LAKE.cy * T, LAKE.rx * T + 6, LAKE.ry * T + 6, 0, 0, Math.PI * 2); c.fill();
-  c.fillStyle = '#2b6e9b';
-  c.beginPath(); c.ellipse(LAKE.cx * T, LAKE.cy * T, LAKE.rx * T - 2, LAKE.ry * T - 2, 0, 0, Math.PI * 2); c.fill();
-  c.fillStyle = '#3f87b6';
-  c.beginPath(); c.ellipse(LAKE.cx * T - 10, LAKE.cy * T - 8, LAKE.rx * T - 26, LAKE.ry * T - 24, 0, 0, Math.PI * 2); c.fill();
-  c.strokeStyle = '#9fd0ef88'; c.lineWidth = 2;
-  for(let i = 0; i < 6; i++){
-    const x = (LAKE.cx - 2 + rand() * 4) * T, y = (LAKE.cy - 1.4 + rand() * 2.8) * T;
-    c.beginPath(); c.moveTo(x, y); c.lineTo(x + 12, y); c.stroke();
-  }
-  c.restore();
   ROADS_H.forEach(ry => {
     for(let x = 3; x < W - 3; x += 6){
       if(at(x, ry - 1) !== 0) continue;
@@ -452,16 +440,17 @@ function open(){
   root.className = 'wd';
   root.setAttribute('role', 'dialog');
   root.setAttribute('aria-modal', 'true');
-  root.setAttribute('aria-label', 'Portfolio de Billal Kaamouchi, version village à explorer');
+  root.setAttribute('aria-label', 'Portfolio de Billal Kaamouchi, visite interactive');
   root.innerHTML = `
     <canvas class="wd-cv" tabindex="0" role="img"
-      aria-label="Un village en pixel art : chaque bâtiment présente une partie du parcours de Billal. Le bouton « Tous les lieux » donne accès à tous les textes."></canvas>
+      aria-label="Un espace d’exposition en pixel art : chaque bâtiment présente une partie du parcours de Billal. Le bouton « Tous les lieux » donne accès à tous les textes."></canvas>
     <header class="wd-top">
       <div class="wd-brand"><b>Billal Kaamouchi</b><small>portfolio · BTS SIO SISR</small></div>
       <div class="wd-prog" aria-live="polite"><span id="wd-count"></span><i aria-hidden="true"><b id="wd-progbar"></b></i></div>
-      <nav class="wd-tools" aria-label="Menu du village">
+      <nav class="wd-tools" aria-label="Menu de la visite">
         <button type="button" class="wd-tool" id="wd-places"><span aria-hidden="true">🧭</span> <span class="wd-l">Tous les lieux</span></button>
         <button type="button" class="wd-tool" id="wd-help" aria-label="Aide : comment jouer"><span aria-hidden="true">?</span> <span class="wd-l">Aide</span></button>
+        <button type="button" class="wd-tool" id="wd-settings" aria-label="Thèmes et effets" title="Thèmes et effets">◐</button>
         <button type="button" class="wd-tool wd-classic" id="wd-classic"><span aria-hidden="true">📄</span> Version classique</button>
       </nav>
     </header>
@@ -485,8 +474,8 @@ function open(){
   inerted.forEach(el => { el.inert = true; });
   document.body.classList.add('in-world');
 
-  const seen = new Set(store.get('monde.vus', []).filter(id => byId(id)));
-  const saved = store.get('monde.pos', null);
+  const seen = new Set(store.get('expo.vus', []).filter(id => byId(id)));
+  const saved = store.get('expo.pos', null);
   const home = PLACES[0];
   const player = { x: home.ix, y: home.iy + 34, dir: 'down', step: 0, moving: false };
   if(saved && walkable(Math.floor(saved.x / T), Math.floor((saved.y - 4) / T))){ player.x = saved.x; player.y = saved.y; }
@@ -518,14 +507,14 @@ function open(){
   S.raf = requestAnimationFrame(loop);
   S.cv.focus({ preventScroll: true });
 
-  if(!store.get('monde.tuto', false)) showTutorial(0);
-  else say('Bienvenue dans le village. Utilisez le bouton « Y aller » pour suivre la visite guidée.');
+  if(!store.get('expo.tuto', false)) showTutorial(0);
+  else say('Bienvenue dans le portfolio interactif. Utilisez le bouton « Y aller » pour suivre la visite guidée.');
 }
 
 function close(){
   if(!S) return;
   cancelAnimationFrame(S.raf);
-  store.set('monde.pos', { x: Math.round(S.player.x), y: Math.round(S.player.y) });
+  store.set('expo.pos', { x: Math.round(S.player.x), y: Math.round(S.player.y) });
   S.cleanups.forEach(f => { try { f(); } catch {} });
   S.inerted.forEach(el => { el.inert = false; });
   document.body.classList.remove('in-world');
@@ -584,7 +573,7 @@ function goNext(){
 function markSeen(p){
   if(S.seen.has(p.id)) return;
   S.seen.add(p.id);
-  store.set('monde.vus', [...S.seen]);
+  store.set('expo.vus', [...S.seen]);
   updateProgress();
 }
 
@@ -601,49 +590,73 @@ function showPanel(html, focusSel){
 }
 function closePanel(){
   if(!S || !S.panelOpen) return;
-  const finished = S.panel.dataset.kind === 'place' && S.seen.size === PLACES.length && !store.get('monde.fini', false);
+  const finished = ['gallery','exhibit'].includes(S.panel.dataset.kind) && S.seen.size === PLACES.length && !store.get('expo.fini', false);
   S.panel.hidden = true; S.panelOpen = false;
   S.panel.dataset.kind = '';
   S.root.classList.remove('panel-open');
   S.cv.focus({ preventScroll: true });
-  if(finished){ store.set('monde.fini', true); setTimeout(showEnd, 120); }
+  if(finished){
+    const session = S;
+    const timer = setTimeout(() => {
+      if(S !== session || S.panelOpen) return;
+      store.set('expo.fini', true); showEnd();
+    }, 120);
+    S.cleanups.push(() => clearTimeout(timer));
+  }
 }
 
 const head = (ico, kicker, title, sub) => `
   <header class="wd-p-head">
     <span class="wd-p-ico" aria-hidden="true">${ico}</span>
     <div><small>${kicker}</small><h2 id="wd-p-title">${title}</h2>${sub ? `<p>${sub}</p>` : ''}</div>
-    <button type="button" class="wd-p-x" aria-label="Fermer et revenir au village" title="Fermer (Échap)">✕</button>
+    <button type="button" class="wd-p-x" aria-label="Fermer et revenir à l’extérieur" title="Fermer (Échap)">✕</button>
   </header>`;
 
-function openPlace(p){
-  markSeen(p);
+function showExhibit(p){
   const acts = p.actions.map((a, i) => a.href
     ? `<a class="btn ${i ? 'btn-ghost' : 'btn-primary'} btn-mini" href="${esc(a.href)}"${a.download ? ' download' : ' target="_blank" rel="noopener"'}>${esc(a.label)}</a>`
     : `<button type="button" class="btn ${i ? 'btn-ghost' : 'btn-primary'} btn-mini" data-act="${i}">${esc(a.label)}</button>`).join('');
-  const nx = nextPlace();
+  const gallery = byId(S.gallery);
   showPanel(`
-    ${head(p.ico, esc(p.tag), esc(p.name), esc(p.sub))}
+    ${head(p.ico, 'Exposition', esc(p.name), esc(p.sub))}
     <div class="wd-p-body">
       ${p.html}
       ${acts ? `<div class="wd-acts">${acts}</div>` : ''}
       ${p.clair ? `<aside class="wd-clair"><b><span aria-hidden="true">💡</span> En clair, pour les non-informaticiens</b>${p.clair.startsWith('<dl') ? p.clair : `<p>${p.clair}</p>`}</aside>` : ''}
     </div>
     <footer class="wd-p-foot">
-      ${nx ? `<button type="button" class="btn btn-primary" data-next>Lieu suivant : ${nx.ico} ${esc(nx.tag)} <span aria-hidden="true">➜</span></button>`
-           : `<button type="button" class="btn btn-primary" data-next>✉️ Me contacter</button>`}
-      <button type="button" class="wd-link" data-back>Continuer à explorer librement</button>
+      <button type="button" class="btn btn-primary" data-gallery>Retour à la galerie : ${esc(gallery.name)}</button>
       <button type="button" class="wd-link" data-section="${p.section}">Voir cette partie dans la version classique</button>
     </footer>`, '.wd-p-x');
-  S.panel.dataset.kind = 'place';
+  S.panel.dataset.kind = 'exhibit';
   S.panel.dataset.place = p.id;
   say(`${p.name}, ${p.tag}.`);
 }
 
+function openPlace(p){
+  markSeen(p);
+  S.gallery = p.id;
+  const labels = { maison:'Profil',cv:'Curriculum vitae',langues:'Langues',poste:'Contact',serveurs:'Compétences techniques',cisco:'Certifications Cisco',netscan:'NetScan',atelier:'Montage et diagnostic PC',iut:'Développement et BUT Informatique',arcade:'Démonstrations interactives',lycee:'BTS SIO et baccalauréat',dhl:'DHL · Maintenance',chantier:'Moncocol · Travaux publics',bureau:"Stage en bureau d’études" };
+  const exhibits = p.exhibits.map((id,i) => {
+    const e = exhibitById(id);
+    return `<button class="expo-station" type="button" data-exhibit="${id}"><span class="expo-number">${String(i+1).padStart(2,'0')}</span><span class="expo-art" aria-hidden="true">${e.ico}</span><b>${esc(labels[id] || e.name)}</b><small>Consulter l’exposition →</small></button>`;
+  }).join('');
+  showPanel(`
+    ${head(p.ico, 'Espace d’exposition', esc(p.name), esc(p.sub))}
+    <div class="wd-p-body expo-body">
+      <div class="expo-reception"><div class="expo-person" aria-hidden="true"><i></i><b></b></div><div><small>ACCUEIL · GUIDE DE VISITE</small><p>${esc(p.intro)}</p></div></div>
+      <div class="expo-floor" aria-label="Galerie intérieure">${exhibits}</div>
+    </div>
+    <footer class="wd-p-foot"><button type="button" class="btn btn-primary" data-back>Sortir du bâtiment</button><button type="button" class="wd-link" data-next>Continuer la visite guidée</button></footer>`, '.expo-station');
+  S.panel.dataset.kind = 'gallery';
+  S.panel.dataset.place = p.id;
+  say(`Vous entrez dans ${p.name}. Le guide vous accueille.`);
+}
+
 const TUTO = [
-  { ico: '👋', title: 'Bienvenue dans mon village', html: `
-      <p class="wd-lead">Ce petit village, c'est mon portfolio. <b>Chaque bâtiment présente une partie de mon parcours</b> : mes compétences, mes projets, mes diplômes, mes expériences et mes coordonnées.</p>
-      <p>Pas besoin de savoir jouer : la visite prend environ 3 minutes et un bouton vous guide d'un lieu à l'autre.</p>` },
+  { ico: '👋', title: 'Bienvenue dans mon portfolio interactif', html: `
+      <p class="wd-lead">Explorez quatre espaces d’exposition consacrés à mon profil, mes compétences, mes projets et mes expériences.</p>
+      <p>Vous pouvez vous déplacer librement ou suivre la visite guidée.</p>` },
   { ico: '🚶', title: 'Pour se déplacer', html: `
       <ul class="wd-facts">
         <li><span>👉</span><span><b>Le plus simple</b> : appuyez sur le bouton <b class="wd-chip">Y aller ➜</b> en bas de l'écran. Le personnage marche tout seul jusqu'au lieu suivant.</span></li>
@@ -718,6 +731,7 @@ function wireUI(){
 
   on($('#wd-places', root), 'click', showList);
   on($('#wd-help', root), 'click', () => showTutorial(0));
+  on($('#wd-settings', root), 'click', () => K.launch('settings'));
   on($('#wd-classic', root), 'click', () => K.toClassic('top'));
   on($('#wd-go', root), 'click', goNext);
   on(S.enter, 'click', () => { if(S.near) openPlace(S.near); });
@@ -728,15 +742,17 @@ function wireUI(){
     if(b.classList.contains('wd-p-x') || b.hasAttribute('data-back')) return closePanel();
     if(b.hasAttribute('data-next')){ closePanel(); goNext(); return; }
     if(b.dataset.section){ K.toClassic(b.dataset.section); return; }
+    if(b.hasAttribute('data-gallery')){ openPlace(byId(S.gallery)); return; }
+    if(b.dataset.exhibit){ showExhibit(exhibitById(b.dataset.exhibit)); return; }
     if(b.dataset.tuto !== undefined){
       const v = b.dataset.tuto;
-      if(v === 'go' || v === 'skip'){ store.set('monde.tuto', true); closePanel(); say('Visite guidée : utilisez le bouton « Y aller ».'); $('#wd-go', root).focus({ preventScroll: true }); return; }
+      if(v === 'go' || v === 'skip'){ store.set('expo.tuto', true); closePanel(); say('Visite guidée : utilisez le bouton « Y aller ».'); $('#wd-go', root).focus({ preventScroll: true }); return; }
       showTutorial(+v); return;
     }
     if(b.dataset.go){ const p = byId(b.dataset.go); closePanel(); teleport(p); openPlace(p); return; }
-    if(b.dataset.app){ K.launch(b.dataset.app); return; }
+    if(b.dataset.app){ e.stopPropagation(); K.launch(b.dataset.app); return; }
     if(b.dataset.act !== undefined){
-      const p = byId(panel.dataset.place), a = p && p.actions[+b.dataset.act];
+      const p = exhibitById(panel.dataset.place), a = p && p.actions[+b.dataset.act];
       if(!a) return;
       if(a.app) K.launch(a.app);
       else if(a.copy) K.copy(a.copy);
@@ -801,11 +817,9 @@ function trapTab(e){
   if(!items.length) return;
   const i = items.indexOf(document.activeElement);
   let n = e.shiftKey ? i - 1 : i + 1;
-  if(i === -1) n = 0;
-  if(n < 0 || n >= items.length){
-    e.preventDefault();
-    items[n < 0 ? items.length - 1 : 0].focus();
-  }
+  if(i === -1) n = e.shiftKey ? items.length - 1 : 0;
+  e.preventDefault();
+  items[(n + items.length) % items.length].focus();
   e.stopPropagation();
 }
 
