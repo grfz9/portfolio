@@ -30,7 +30,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jetbrains-mono-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <script>
 /* choix de l'écran de départ, avant le premier affichage (pas de flash) :
    accueil au premier passage, sinon le dernier mode choisi.
@@ -68,7 +68,7 @@
     <div class="gate-choices">
       <button type="button" class="gate-choice gate-main" data-gate="monde">
         <span class="gate-ico" aria-hidden="true">🗺️</span>
-        <span class="gate-t"><b>Explorer le portfolio interactif</b><small>Découvrez mon parcours à travers quatre espaces d’exposition interactifs : profil, compétences, projets et expériences.</small></span>
+        <span class="gate-t"><b>Explorer le portfolio interactif</b><small>Parcourez mon île, discutez avec ses habitants et explorez les quatre bâtiments de mon portfolio.</small></span>
         <span class="gate-arrow" aria-hidden="true">➜</span>
       </button>
       <button type="button" class="gate-choice" data-gate="classique">
@@ -366,7 +366,7 @@
       <div class="lw-body">
         <div class="lab-top"><div class="lab-ico" aria-hidden="true">🗺️</div><kbd class="lab-key">M</kbd></div>
         <h3>Portfolio interactif <span class="lw-new">nouveau</span></h3>
-        <p>Quatre espaces d’exposition regroupent mon profil, mes compétences, mes projets et mes expériences. Explorez les galeries librement ou suivez la visite guidée.</p>
+        <p>Retrouvez mon profil, mes compétences, mes projets et mes expériences sur une île en pixel art. Les habitants vous guident dans les quatre bâtiments.</p>
         <button class="lab-go lab-go-btn lab-stretch" type="button" data-app="monde">explorer <span>→</span></button>
       </div>
       <div class="lw-preview" aria-hidden="true"><canvas id="world-preview"></canvas></div>
@@ -646,6 +646,6 @@
   <button class="dock-item" data-app="settings"   style="--dc:var(--c2)">◐<span class="tip">Thèmes</span></button>
 </nav>
 
-<script src="app.js?v=6" defer></script>
+<script src="app.js?v=7" defer></script>
 </body>
 </html>

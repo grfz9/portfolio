@@ -11,21 +11,20 @@ Plutôt qu'une page qui déroule des informations, le site se comporte comme un 
 d'exploitation. Les contenus et les démos s'ouvrent dans des **fenêtres déplaçables,
 redimensionnables et empilables**, lancées depuis le dock en bas de l'écran.
 
-## Le mode village
+## L’île de Billal
 
-À la première visite, un écran d'accueil propose deux versions : **visiter le village** ou **la version classique**.
-Le choix est mémorisé, et on peut passer de l'une à l'autre à tout moment.
+La visite en pixel art démarre sur la place de la Fontaine. Le bouton **Plan** situe le personnage avec un point rouge et donne accès aux quatre bâtiments. **Y aller** lance une marche guidée jusqu’au prochain lieu.
 
-- 14 lieux, un par partie du portfolio : profil, compétences, NetScan, certifications Cisco, lycée, IUT, DHL,
-  atelier PC, mini-applis, chantier, bureau d'études, langues, CV et contact
-- pensé pour les visiteurs qui ne jouent jamais : mode d'emploi en 3 écrans, bouton « Y aller » qui emmène
-  le personnage au lieu suivant, étiquettes en clair au-dessus des bâtiments, flèche vers la prochaine étape
-- dans chaque lieu, un encadré « En clair » explique les termes techniques (Active Directory, VLAN, BTS SIO…)
-- clavier (flèches, ZQSD/WASD, Entrée, Échap), clic ou toucher pour se déplacer, croix directionnelle sur mobile
-- « Tous les lieux » donne un accès direct à chaque contenu, « Version classique » est toujours visible
-- accessibilité : reste de la page rendu inerte, focus gardé dans le village, annonces pour lecteurs d'écran,
-  téléportation au lieu de la marche avec `prefers-reduced-motion`
-- `monde.js` n'est téléchargé qu'à la demande ; liens directs : `?monde` (village) et `?classique` (page classique)
+- La maison de Billal regroupe le profil, le CV, les langues et le contact.
+- La salle réseau présente les compétences et les certifications Cisco.
+- L’atelier numérique rassemble NetScan, le montage PC, le développement et les démos.
+- La galerie du parcours présente les formations et les expériences professionnelles.
+
+Pour marcher, utilisez les flèches, ZQSD, WASD, la croix tactile ou choisissez un point au sol. Cliquez sur une bulle pour discuter avec un habitant ou sur un objet pour ouvrir sa fiche. Au clavier, approchez-vous puis appuyez sur **E** ou **Entrée**. **Échap** ferme la fiche ou quitte le bâtiment.
+
+Chaque guide propose les fiches de sa salle sous forme de boutons accessibles au clavier. Le navigateur conserve les lieux visités et la position à la fermeture de la visite. Avec la préférence de réduction des animations, les déplacements automatiques sont instantanés.
+
+Pour essayer en local, lancez `python3 -m http.server 3000` à la racine du dossier, puis ouvrez [la visite](http://localhost:3000/?monde) ou [la version classique](http://localhost:3000/?classique). Le serveur HTTP permet de charger les modules JavaScript.
 
 ## Applications intégrées
 
@@ -35,7 +34,7 @@ Le choix est mémorisé, et on peut passer de l'une à l'autre à tout moment.
 | 🖧 Calculateur IP / CIDR | Adresse réseau, broadcast, masque générique, plage d'hôtes, classe et type d'adresse |
 | ♟️ Puissance 4 | Portage web du projet Java, avec une IA minimax à élagage alpha-bêta en 3 niveaux |
 | 👾 Space Invaders | Jeu canvas, clavier ou tactile |
-| 🗺️ Mode village | Tout le portfolio en monde ouvert (voir ci-dessous) |
+| 🗺️ Île de Billal | Quatre bâtiments, huit personnages et quatorze fiches |
 | 📄 CV · ✉️ Contact · ◐ Thèmes | Lecteur PDF intégré, formulaire mailto, et 5 thèmes de couleurs |
 
 ## Fonctionnalités
@@ -58,7 +57,8 @@ Le choix est mémorisé, et on peut passer de l'une à l'autre à tout moment.
 index.html        page principale (BK/OS)
 style.css         design system partagé (tokens, thèmes, composants, fenêtres)
 app.js            gestionnaire de fenêtres + applications
-monde.js          le mode village, chargé à la demande
+monde.js          carte, navigation, dialogues et fiches
+ile.js            décors et personnages en pixel art
 puissance4.html   fiches projet détaillées
 wix-studio.html
 montage-pc.html

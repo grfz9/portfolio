@@ -1020,10 +1020,8 @@ body.in-world .dock{display:none;}
 .wd-goal-t small{font-family:var(--mono);font-size:.68rem;color:#a9b4c6;text-transform:uppercase;letter-spacing:.06em;}
 .wd-goal-t b{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .wd-go{font:700 .95rem var(--sans);border:none;border-radius:11px;padding:12px 18px;cursor:pointer;white-space:nowrap;min-height:46px;
-  background:var(--c1);color:var(--on-acc);box-shadow:0 0 0 0 color-mix(in srgb,var(--c1) 60%,transparent);animation:wdPulse 2.2s infinite;}
+  background:var(--c1);color:var(--on-acc);box-shadow:0 0 0 0 color-mix(in srgb,var(--c1) 60%,transparent);}
 .wd-go:hover,.wd-go:focus-visible{filter:brightness(1.08);outline:3px solid #fff;outline-offset:2px;}
-.wd-goal.done .wd-go{animation:none;}
-@keyframes wdPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c1) 55%,transparent);}70%{box-shadow:0 0 0 12px transparent;}100%{box-shadow:0 0 0 0 transparent;}}
 
 /* bouton « Entrer » devant une porte */
 .wd-enter{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);font:700 .95rem var(--sans);color:#11161f;background:#f4f1e8;
@@ -1034,11 +1032,10 @@ body.in-world .dock{display:none;}
 .wd-enter[hidden]{display:none;}
 @keyframes wdPop{from{transform:translate(-50%,8px);opacity:0;}to{transform:translateX(-50%);opacity:1;}}
 
-.wd-mini{position:absolute;right:12px;bottom:12px;border-radius:9px;border:1px solid rgba(255,255,255,.3);box-shadow:0 8px 20px -8px rgba(0,0,0,.8);pointer-events:none;}
 .wd-pad{position:absolute;right:14px;bottom:86px;display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:2px;opacity:.9;}
 .wd-pad button{border:1px solid rgba(255,255,255,.22);background:rgba(8,12,18,.6);color:#eef2f7;border-radius:12px;font-size:1rem;touch-action:none;}
 .wd-pad [data-dir="up"]{grid-area:1/2;} .wd-pad [data-dir="left"]{grid-area:2/1;} .wd-pad [data-dir="right"]{grid-area:2/3;} .wd-pad [data-dir="down"]{grid-area:3/2;}
-@media (pointer:coarse){.wd-pad{display:grid;}.wd-mini{display:none;}}
+@media (pointer:coarse){.wd-pad{display:grid;}}
 
 /* panneau d'un lieu : à droite sur ordinateur, en bas sur mobile */
 .wd-panel{position:absolute;top:70px;right:12px;bottom:12px;width:min(460px,calc(100% - 24px));display:flex;flex-direction:column;
@@ -1109,9 +1106,9 @@ body.in-world .dock{display:none;}
 .wd-place i{margin-left:auto;font-style:normal;font-weight:700;color:var(--c1);}
 
 @media (max-width:760px){
-  .wd-brand{display:none;}
+
   .wd-top{gap:8px;padding:8px;}
-  .wd-prog{min-width:0;flex:1;font-size:.72rem;padding:6px 10px;}
+  .wd-prog{display:none;}
   .wd-tools{gap:6px;}
   .wd-tool{padding:8px 10px;font-size:.8rem;}
   .wd-tool .wd-l{display:none;}
@@ -1171,35 +1168,78 @@ body.no-fx .bg-spot{opacity:0;}
 /* Open-world windows and compact mobile controls */
 body.in-world .win__dots .wd-min{display:none;}
 @media (max-width:760px){
-  .wd-top{flex-wrap:wrap;}
-  .wd-prog{flex:1 1 100%;}
-  .wd-tools{margin-left:0;width:100%;justify-content:flex-end;}
-  .wd-tool{min-height:44px;}
-  .wd-tool:first-child{margin-right:auto;}
   body.in-world .win.maximized{height:100dvh!important;max-height:100dvh;}
   .wd-panel{max-height:75%;}
 }
 
-/* Professional exhibition interiors */
-.wd-panel:has(.expo-body){top:12px;left:12px;right:12px;bottom:12px;width:auto;max-height:none;border-radius:20px;}
-.expo-body{background:linear-gradient(90deg,transparent 95%,var(--border) 95%) 0 0/48px 48px,linear-gradient(0deg,transparent 95%,var(--border) 95%) 0 0/48px 48px,var(--surface-solid);padding:clamp(16px,4vw,48px);}
-.expo-reception{display:flex;align-items:center;gap:22px;max-width:900px;margin:0 auto 30px;padding:24px;border:1px solid var(--border-strong);border-radius:16px;background:var(--surface-2);box-shadow:0 12px 0 -5px var(--bg);}
-.expo-reception small{font:600 .72rem var(--mono);letter-spacing:.13em;color:var(--c1);}
-.expo-reception p{margin:8px 0 0;color:var(--text);max-width:65ch;}
-.expo-person{position:relative;flex:0 0 64px;height:78px;background:var(--surface-solid);border-radius:10px;overflow:hidden;}
-.expo-person i{position:absolute;top:10px;left:21px;width:23px;height:26px;background:#bb8b68;border-top:7px solid #252b35;border-radius:5px;}
-.expo-person b{position:absolute;top:38px;left:12px;width:40px;height:30px;background:#536b83;border-radius:5px 5px 0 0;}
-.expo-person b::after{content:'';position:absolute;left:17px;top:0;width:6px;height:18px;background:#e8e8e8;}
-.expo-floor{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:clamp(12px,2vw,24px);max-width:1000px;margin:auto;padding:20px 0;}
-.expo-station{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;min-height:180px;padding:18px;border:1px solid var(--border-strong);border-top:4px solid var(--c1);border-radius:12px;background:var(--surface-solid);color:var(--text);cursor:pointer;box-shadow:0 8px 0 -4px var(--border-strong);}
-.expo-station:hover,.expo-station:focus-visible{outline:2px solid var(--c1);outline-offset:3px;}
-.expo-number{font:600 .7rem var(--mono);color:var(--text-faint);}
-.expo-art{display:grid;place-items:center;align-self:stretch;min-height:65px;background:var(--surface-2);font-size:2rem;border-radius:7px;}
-.expo-station small{color:var(--c1);margin-top:auto;}
-@media(max-width:760px){.wd-panel:has(.expo-body){inset:0;width:100%;border-radius:0;max-height:100%;}.expo-reception{padding:14px;gap:12px;margin-bottom:12px;}.expo-person{flex-basis:64px;}.expo-floor{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:8px 0;}.expo-station{min-height:150px;padding:12px;}.expo-station b{overflow-wrap:anywhere;}}
-
-/* Museum scene: keep the movement HUD, hide the exterior minimap. */
-.in-museum .wd-mini{display:none;}
-.in-museum .wd-go{white-space:normal;}
-.in-museum .wd-panel{max-height:calc(100% - 82px);}
-@media(max-width:760px){.in-museum .wd-panel{max-height:75%;}}
+/* Île de Billal */
+.wd{--hud:#19273af5;--hud-b:#ffffff40;--hud-t:#fff8e6;}
+.wd-top{padding:16px 18px;gap:10px;background:linear-gradient(#14243966,transparent);}
+.wd-brand,.wd-prog,.wd-tool,.wd-goal,.wd-map,.wd-hint{border:2px solid #142035;box-shadow:inset 0 0 0 1px var(--hud-b),0 4px 0 #12243955;}
+.wd-brand{flex-direction:row;align-items:center;gap:9px;padding:8px 14px 8px 10px;}
+.wd-brand small,.wd-goal-t small{display:block;color:#ffda8b;font:800 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px;}
+.wd-brand b,.wd-goal-t b{font-size:15px;}
+.wd-prog{padding:9px 13px;font-weight:650;}
+.wd-prog i b{background:#ffcf69;}
+.wd-tool{font-weight:750;min-width:44px;justify-content:center;min-height:46px;}
+.wd-classic{background:#fff7dd;gap:4px;}
+.wd-goal{left:18px;bottom:18px;gap:22px;}
+.wd-go{border:2px solid #142035;border-radius:9px;color:#19273a;background:#ffcf69;box-shadow:inset 0 -4px #e39649;}
+.wd-map{position:absolute;bottom:18px;right:18px;width:170px;padding:4px;cursor:pointer;background:var(--hud);border-radius:14px;}
+.wd-mini,.wd-atlas{display:block;width:100%;border-radius:9px;}
+.wd-atlas{margin:0 0 16px;}
+.wd-hint{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:var(--hud);color:#fff7dd;font:600 12px var(--sans);padding:10px 14px;border-radius:10px;pointer-events:none;white-space:nowrap;}
+.wd-hint kbd{font-size:12px;}
+.wd-enter{border:2px solid #19273a;background:#fff7dd;bottom:90px;}
+.wd-panel{top:88px;}
+.wd-panel[data-kind=dialogue]{top:auto;bottom:22px;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));max-height:calc(100% - 110px);animation:none;border:3px solid #19273a;background:#fff7dd;color:#19273a;--text:#19273a;--text-dim:#27374a;--c1:#984329;--surface-2:#ffeabc;--border:#b38b58;--border-strong:#b38b58;--text-faint:#685332;}
+.wd-panel[data-kind=dialogue] .btn{background:#19273a;color:white;}
+.wd-panel[data-kind=dialogue] .wd-p-ico{height:60px;width:60px;}
+.wd-p-ico canvas{width:58px;}
+.wd-speech{font-size:1rem;font-weight:550;}
+.wd-place-ico{font:800 14px var(--mono);color:#19273a;padding:5px;border-radius:6px;}
+.wd.panel-open .wd-hint,.wd.panel-open .wd-map,.wd.in-museum .wd-map,.wd.in-museum .wd-hint,.wd:has(.wd-enter:not([hidden])) .wd-hint{display:none;}
+@media(max-width:1100px),(pointer:coarse){.wd-hint{display:none;}}
+@media(max-width:940px){.wd-prog,.wd-map{display:none;}.wd-top{padding:9px;}}
+@media(max-width:760px){
+  .wd-top{padding:8px;gap:4px;}
+  .wd-brand{gap:4px;padding:7px;min-width:0;}
+  .wd-brand svg{width:18px;flex-shrink:0;}
+  .wd-brand small{font-size:9px;}
+  .wd-brand b{font-size:12px;display:block;}
+  .wd-tools{gap:4px;}
+  .wd-tool{min-width:34px;padding:6px;font-size:13px;min-height:42px;}
+  .wd-tool svg{display:none;}
+  .wd-goal{left:8px;bottom:8px;gap:6px;padding:6px 6px 6px 12px;}
+  .wd-goal-t b{font-size:14px;}
+  .wd-panel{top:auto;}
+  .wd-panel[data-kind=dialogue]{bottom:8px;}
+  .wd-enter{font-size:13px;padding:10px;}
+  .wd-map{display:none;}
+}
+@media(max-width:450px){
+  #wd-settings,.wd-brand svg{display:none;}
+  .wd-brand{min-height:45px;padding:6px 9px;}
+  .wd-tool{font-size:12px;}
+}
+@media(max-height:570px){
+  .wd-top{padding:4px 8px;}
+  .wd-goal-t small,.wd-hint,.wd-map,.wd-prog{display:none;}
+  .wd-goal{bottom:6px;left:6px;right:auto;padding:3px 4px 3px 10px;}
+  .wd-go{min-height:36px;padding:6px 10px;font-size:13px;}
+  .wd-pad{bottom:6px;right:6px;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,40px);}
+  .wd-panel,.wd-panel[data-kind=dialogue]{top:6px;bottom:6px;max-height:none;z-index:2;}
+  .wd-enter{bottom:58px;}
+  .wd-panel .wd-p-head,.wd-panel .wd-p-foot{padding:6px 12px;}
+}
+.wd-atlas{cursor:pointer;}
+.wd-panel[data-kind=list] .wd-p-ico{font:800 16px var(--mono);}
+.wd-panel[data-kind=dialogue] [data-answer]{background:#fffaf0;border-style:dashed;}
+.wd-panel[data-kind=dialogue] .wd-place:focus-visible{outline:2px solid #984329;}
+@media(max-width:760px){
+  .wd-panel[data-kind=list] .wd-places{grid-template-columns:1fr 1fr;}
+  .wd-panel[data-kind=list] .wd-place{padding:8px;gap:6px;align-items:flex-start;}
+  .wd-panel[data-kind=list] .wd-place b{font-size:12px;}
+  .wd-panel[data-kind=list] .wd-place small{font-size:11px;}
+  .wd-panel[data-kind=list] .wd-place-ico{padding:3px;font-size:12px;}
+}
