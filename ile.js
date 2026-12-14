@@ -271,7 +271,7 @@ export function actor(c,x,y,style,dir='down',step=0,blink=false){
   c.restore();
 }
 
-function furniture(c,o,p){
+export function furniture(c,o,p){
   c.save();c.translate(o.x,o.y);
   const {box,frame,oval,words,pot}=tools(c);
   const [tile,lit,shade]=p.palette;

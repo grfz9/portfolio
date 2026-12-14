@@ -1,5 +1,5 @@
 // BK/OS · Île de Billal — carte, interactions et visite guidée
-import { paintIsland, paintRoom, actor } from './ile.js?v=7';
+import { paintIsland, paintRoom, actor, furniture } from './ile.js?v=8';
 
 const K = window.BKOS;
 
@@ -415,6 +415,7 @@ function closePanel(){
   if(!S || !S.panelOpen) return;
   S.panel.hidden = true; S.panelOpen = false; S.repaint=true;
   S.panel.dataset.kind = '';
+  S.panel.removeAttribute('data-place');
   S.root.classList.remove('panel-open');
   S.cv.focus({ preventScroll: true });
 
@@ -427,27 +428,59 @@ const head = (ico, kicker, title, sub) => `
     <button type="button" class="wd-p-x" aria-label="Fermer et revenir à la visite" title="Fermer (Échap)">✕</button>
   </header>`;
 
-function showExhibit(p){
-  const acts = p.actions.map((a, i) => a.href
-    ? `<a class="btn ${i ? 'btn-ghost' : 'btn-primary'} btn-mini" href="${esc(a.href)}"${a.download ? ' download' : ' target="_blank" rel="noopener"'}>${esc(a.label)}</a>`
-    : `<button type="button" class="btn ${i ? 'btn-ghost' : 'btn-primary'} btn-mini" data-act="${i}">${esc(a.label)}</button>`).join('');
-  const gallery = byId(S.gallery);
-  showPanel(`
-    ${head(p.ico, 'Exposition', esc(p.name), esc(p.sub))}
-    <div class="wd-p-body">
-      ${p.html}
-      ${acts ? `<div class="wd-acts">${acts}</div>` : ''}
-      ${p.clair ? `<aside class="wd-clair"><b><span aria-hidden="true">💡</span> En clair, pour les non-informaticiens</b>${p.clair.startsWith('<dl') ? p.clair : `<p>${p.clair}</p>`}</aside>` : ''}
-    </div>
-    <footer class="wd-p-foot">
-      <button type="button" class="btn btn-primary" data-gallery>Retour à la galerie : ${esc(gallery.name)}</button>
-      <button type="button" class="wd-link" data-section="${p.section}">Voir cette partie dans la version classique</button>
-    </footer>`, '.wd-p-x');
-  S.panel.dataset.kind = 'exhibit';
-  S.panel.dataset.place = p.id;
-  say(`${p.name}, ${p.tag}.`);
+function changePage(delta){
+  const ids = S.room.place.exhibits;
+  const i = ids.indexOf(S.panel.dataset.place);
+  showExhibit(exhibitById(ids[(i + delta + ids.length) % ids.length]));
 }
 
+function showExhibit(p, explanation=false){
+  const {place, stations, guide} = S.room;
+  const index = place.exhibits.indexOf(p.id);
+  const object = stations[index];
+  const actions = p.actions.map((a,i)=>{
+    const label = esc(a.label.replace(/^[^\p{L}]+/u,'').replace(/ →$/,''));
+    return a.href
+      ? `<a href="${esc(a.href)}"${a.download?' download':' target="_blank" rel="noopener"'}>${label}</a>`
+      : `<button data-act="${i}">${label}</button>`;
+  }).join('');
+  const note = p.clair.startsWith('<dl') ? p.clair : `<p>${p.clair}</p>`;
+  const detail = explanation
+    ? `<div class="journal-note"><strong>${guide.name}</strong>${note}</div>`
+    : p.html + (actions ? `<div class="journal-actions">${actions}</div>` : '');
+
+  S.panel.dataset.kind = 'exhibit';
+  S.panel.dataset.place = p.id;
+  S.panel.style.setProperty('--binding',place.palette[2]);
+  S.panel.style.setProperty('--ribbon',place.palette[1]);
+  showPanel(`
+    <header class="journal-cover">
+      <canvas width="200" height="132" aria-hidden="true"></canvas>
+      <div><small>${place.room}</small>
+        <h2 id="wd-p-title">${esc(p.name)}</h2><p>${esc(p.sub)}</p>
+      </div>
+      <button class="wd-p-x" aria-label="Fermer la fiche" title="Fermer (Échap)">×</button>
+    </header>
+    <div class="journal-tabs">
+      <button data-note="0" aria-pressed="${!explanation}">Fiche</button>
+      <button data-note="1" aria-pressed="${explanation}">${guide.name} explique</button>
+    </div>
+    <div class="wd-p-body" tabindex="0">${detail}</div>
+    <footer class="journal-foot">
+      <button data-turn="-1" aria-label="Fiche précédente">←</button>
+      <span>${index+1} / ${stations.length}</span>
+      <button data-turn="1" aria-label="Fiche suivante">→</button>
+      <button data-gallery>Retour au jeu</button>
+    </footer>`,explanation?'[data-note="1"]':'.wd-p-body');
+  const c = $('.journal-cover canvas',S.panel).getContext('2d');
+  if(explanation){
+    c.scale(2.4,2.4);
+    actor(c,42,52,guide.style);
+  }else{
+    furniture(c,{...object,x:100,y:91},place);
+  }
+  say(`${p.name}, fiche ${index+1} sur ${stations.length}.`);
+}
 /* Walkable museum scene; coordinates are independent of the exterior map. */
 const ROOM_W=768, ROOM_H=576;
 const EXPO_LABELS={maison:'Profil',cv:'Curriculum vitae',langues:'Langues',poste:'Contact',serveurs:'Compétences techniques',cisco:'Certifications Cisco',netscan:'NetScan',atelier:'Montage PC',iut:'Développement / BUT',arcade:'Démonstrations',lycee:'BTS SIO et bac',dhl:'DHL · Maintenance',chantier:'Moncocol',bureau:"Bureau d’études"};
@@ -563,7 +596,7 @@ function showTutorial(){
       <p>Ton personnage porte une casquette rouge. Sur le plan, suis le point rouge.</p>
       <p><b>Marcher</b> — Touche le sol ou utilise les flèches, ZQSD ou WASD.</p>
       <p><b>Discuter</b> — Sélectionne une bulle ou approche-toi et appuie sur <kbd>E</kbd> ou <kbd>Entrée</kbd>.</p>
-      <p><b>Explorer</b> — Touche un bâtiment, puis un objet dans la salle. Le guide donne aussi accès à toutes les fiches.</p>
+      <p><b>Explorer</b> — Touche un bâtiment, puis un objet dans la salle. Dans une fiche, utilise ← et → pour feuilleter le journal et E pour revenir au jeu.</p>
       <p><b>Se repérer</b> — Le plan indique le nord en haut. Choisis un lieu pour y entrer immédiatement. « Y aller » suit le parcours à pied.</p>
       <p><kbd>Échap</kbd> ferme une fiche ou quitte un bâtiment.</p>
     </div><footer class="wd-p-foot"><button class="btn btn-primary" data-back>Reprendre</button></footer>`);
@@ -629,6 +662,8 @@ function wireUI(){
     if(b.classList.contains('wd-p-x') || b.hasAttribute('data-back')) return closePanel();
     if(b.dataset.section){ K.toClassic(b.dataset.section); return; }
     if(b.hasAttribute('data-gallery')){ closePanel(); return; }
+    if(b.dataset.turn)return changePage(Number(b.dataset.turn));
+    if(b.dataset.note)return showExhibit(exhibitById(panel.dataset.place),b.dataset.note==='1');
     if(b.dataset.exhibit){ showExhibit(exhibitById(b.dataset.exhibit)); return; }
     if(b.dataset.answer)return talk(S.speaker,b.dataset.answer==='ask');
     if(b.hasAttribute('data-map'))return showList();
@@ -658,6 +693,17 @@ function wireUI(){
       return;
     }
     if(S.panelOpen){
+      if(panel.dataset.kind==='exhibit'){
+        e.stopPropagation();
+        if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+          e.preventDefault();
+          if(!e.repeat)changePage(e.key==='ArrowLeft'?-1:1);
+        }else if(e.code==='KeyE'&&!e.repeat){
+          e.preventDefault();
+          closePanel();
+        }
+        return;
+      }
       if(!onCtl && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); closePanel(); }
       e.stopPropagation();
       return;
@@ -702,7 +748,7 @@ function wireUI(){
 // Tab reste dans la visite (ou dans le panneau ouvert)
 function trapTab(e){
   const scope = S.panelOpen ? S.panel : S.root;
-  const items = $$('button:not([hidden]):not([tabindex="-1"]), a[href], canvas[tabindex="0"]', scope)
+  const items = $$('.wd-p-body[tabindex], button:not([hidden]):not([tabindex="-1"]), a[href], canvas[tabindex="0"]', scope)
     .filter(el => el.offsetParent !== null || el === S.cv);
   if(!items.length) return;
   const i = items.indexOf(document.activeElement);
