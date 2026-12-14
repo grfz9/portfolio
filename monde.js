@@ -585,7 +585,7 @@ function showPanel(html, focusSel){
   panel.innerHTML = html;
   panel.hidden = false; S.panelOpen = true;
   S.keys.clear(); S.route = null;
-  if(S.room)S.room.target=null;
+  if(S.room){S.room.target=null;S.room.waypoints=[];S.room.destination=null;}
   S.root.classList.add('panel-open');
   panel.scrollTop = 0;
   const f = $(focusSel || '.wd-p-x', panel);
@@ -674,7 +674,7 @@ function roomNear(){
 }
 function roomInteract(o){
   if(!o)return;
-  S.room.target=null;S.keys.clear();
+  S.room.target=null;S.room.waypoints=[];S.room.destination=null;S.keys.clear();
   if(o.id==='exit'){leaveRoom();return;}
   if(o.id==='guide'){
     const p=S.room.place;
@@ -693,10 +693,11 @@ function roomBlocked(x,y){
 function roomUpdate(dt){
   const P=S.player,R=S.room;
   let dx=Number(S.keys.has('right'))-Number(S.keys.has('left')),dy=Number(S.keys.has('down'))-Number(S.keys.has('up'));
-  if(dx||dy)R.target=null;
+  if(dx||dy){R.target=null;R.waypoints=[];R.destination=null;}
+  if(!dx&&!dy&&!R.target&&R.waypoints?.length)R.target=R.waypoints.shift();
   if(!dx&&!dy&&R.target){
     const t=R.target;dx=t.x-P.x;dy=t.y-P.y;
-    if(Math.hypot(dx,dy)<5){R.target=null;if(t.obj)roomInteract(t.obj);P.moving=false;return;}
+    if(Math.hypot(dx,dy)<5){R.target=null;if(!R.waypoints?.length&&R.destination){const obj=R.destination;R.destination=null;if(roomNear()?.id===obj.id)roomInteract(obj);}P.moving=false;return;}
   }
   const len=Math.hypot(dx,dy);P.moving=!!len;if(!len)return;
   const step=Math.min(175*dt,len>1?len:175*dt);
@@ -746,8 +747,30 @@ function roomRender(){
 }
 function roomClick(x,y){
   const o=roomObjects().find(o=>Math.abs(x-o.x)<o.w/2+12&&Math.abs(y-o.y)<o.h/2+25);
-  if(o){if(S.reduced){roomInteract(o);return;}S.room.target={x:o.x,y:o.id==='exit'?548:o.y+o.h/2+33,obj:o};}
-  else S.room.target={x:Math.max(48,Math.min(720,x)),y:Math.max(64,Math.min(558,y))};
+  if(o&&S.reduced){roomInteract(o);return;}
+  const target=o?{x:o.x,y:o.id==='exit'?548:o.y+o.h/2+33}:{x:Math.max(48,Math.min(720,x)),y:Math.max(64,Math.min(558,y))};
+  // Route around furniture instead of walking straight into an exhibit.
+  const step=16, cols=49, rows=37;
+  const cell=(x,y)=>[Math.round(x/step),Math.round(y/step)];
+  const [sx,sy]=cell(S.player.x,S.player.y),[tx,ty]=cell(target.x,target.y);
+  const key=(x,y)=>y*cols+x;
+  const q=[[sx,sy]], prev=new Map([[key(sx,sy),null]]);
+  let best=q[0],distance=Infinity;
+  for(let i=0;i<q.length;i++){
+    const [cx,cy]=q[i], d=Math.hypot(cx-tx,cy-ty);
+    if(d<distance){best=q[i];distance=d;}
+    if(d===0)break;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const nx=cx+dx,ny=cy+dy,k=key(nx,ny);
+      if(nx<0||ny<0||nx>=cols||ny>=rows||prev.has(k)||roomBlocked(nx*step,ny*step))continue;
+      prev.set(k,[cx,cy]);q.push([nx,ny]);
+    }
+  }
+  const route=[];for(let p=best;p;p=prev.get(key(...p)))route.unshift({x:p[0]*step,y:p[1]*step});
+  if(!roomBlocked(target.x,target.y)&&distance<=1)route.push(target);
+  S.room.target=null;
+  S.room.waypoints=route;
+  S.room.destination=o||null;
 }
 
 const TUTO = [
