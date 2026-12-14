@@ -395,7 +395,7 @@ const WM = (() => {
 
     $('.wd-close', el).addEventListener('click', () => close(id));
     $('.win__x',   el).addEventListener('click', () => close(id));
-    $('.wd-min',   el).addEventListener('click', () => el.classList.add('minimized'));
+    $('.wd-min',   el).addEventListener('click', () => { if(!document.body.classList.contains('in-world')) el.classList.add('minimized'); });
     $('.wd-max',   el).addEventListener('click', () => {
       el.classList.toggle('maximized');
       el.dispatchEvent(new CustomEvent('win:resize'));
@@ -998,13 +998,16 @@ function invadersApp(){
       }
 
       const onKeyDown = (e) => {
-        if(!ctxWin.el.isConnected) return;
+        if(!ctxWin.el.isConnected || ctxWin.el.classList.contains('minimized') || !ctxWin.el.contains(document.activeElement) || e.ctrlKey || e.metaKey || e.altKey || !['ArrowLeft','ArrowRight',' '].includes(e.key)) return;
         if(['ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
         if(e.key === ' ') shoot();
         else if(state === 'ready') begin();
         keys[e.key] = true;
       };
       const onKeyUp = (e) => { keys[e.key] = false; };
+      const clearKeys = () => { Object.keys(keys).forEach(k => keys[k] = false); };
+      window.addEventListener('blur', clearKeys);
+      ctxWin.el.addEventListener('focusout', e => { if(!ctxWin.el.contains(e.relatedTarget)) clearKeys(); });
       document.addEventListener('keydown', onKeyDown);
       document.addEventListener('keyup', onKeyUp);
 
@@ -1028,6 +1031,7 @@ function invadersApp(){
         cancelAutoClose();
         document.removeEventListener('keydown', onKeyDown);
         document.removeEventListener('keyup', onKeyUp);
+        window.removeEventListener('blur', clearKeys);
       };
     }
   };
@@ -1244,8 +1248,8 @@ function loadMonde(){
   if(window.BKWorld) return Promise.resolve(window.BKWorld);
   if(!mondeLoading) mondeLoading = new Promise((ok, ko) => {
     const s = document.createElement('script');
-    s.src = 'monde.js?v=3';
-    s.onload = () => window.BKWorld ? ok(window.BKWorld) : ko();
+    s.src = 'monde.js?v=4';
+    s.onload = () => { if(window.BKWorld) ok(window.BKWorld); else { mondeLoading = null; s.remove(); ko(); } };
     s.onerror = () => { mondeLoading = null; s.parentNode && s.parentNode.removeChild(s); ko(); };
     document.head.appendChild(s);
   });
@@ -1336,7 +1340,7 @@ const APPS = {
 function wireLaunchers(){
   document.addEventListener('click', (e) => {
     const appBtn = e.target.closest('[data-app]');
-    if(appBtn){ WM.launch(appBtn.dataset.app); return; }
+    if(appBtn){ if(!appBtn.closest('#world')) WM.launch(appBtn.dataset.app); return; }
     if(e.target.closest('a')) return;
     const proj = e.target.closest('[data-project]');
     if(proj) WM.launch('proj-' + proj.dataset.project);
@@ -1346,7 +1350,7 @@ function wireLaunchers(){
 function shortcuts(){
   const map = { t: 'terminal', p: 'puissance4', i: 'subnet', c: 'contact', m: 'monde' };
   window.addEventListener('keydown', (e) => {
-    if(e.metaKey || e.ctrlKey || e.altKey) return;
+    if(document.documentElement.dataset.start || document.body.classList.contains('in-world') || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
     const tag = document.activeElement && document.activeElement.tagName;
     if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     const app = map[e.key.toLowerCase()];
@@ -1359,6 +1363,7 @@ function konami(){
   const seq = ['arrowup','arrowup','arrowdown','arrowdown','arrowleft','arrowright','arrowleft','arrowright','b','a'];
   let i = 0;
   window.addEventListener('keydown', (e) => {
+    if(document.documentElement.dataset.start || document.body.classList.contains('in-world') || e.ctrlKey || e.metaKey || e.altKey || e.repeat || document.activeElement?.matches('input,textarea,select,[contenteditable=true]')) { i = 0; return; }
     const k = e.key.toLowerCase();
     i = k === seq[i] ? i + 1 : (k === seq[0] ? 1 : 0);
     if(i === seq.length){ i = 0; WM.launch('invaders'); }
@@ -1652,6 +1657,7 @@ function commandPalette(){
   // capture : la palette passe avant les raccourcis et la fermeture des fenêtres
   window.addEventListener('keydown', (e) => {
     const isOpen = root.classList.contains('open');
+    if(document.documentElement.dataset.start) return;
     if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){
       e.preventDefault(); e.stopPropagation();
       isOpen ? close() : open();
