@@ -31,6 +31,21 @@
 <link rel="preload" href="fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jetbrains-mono-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>
+/* choix de l'écran de départ, avant le premier affichage (pas de flash) :
+   accueil au premier passage, sinon le dernier mode choisi.
+   ?classique ou un lien vers une section ouvrent directement la page classique. */
+(function(){try{
+  var q=location.search,h=location.hash,m=null,s='';
+  try{m=JSON.parse(localStorage.getItem('bkos.mode'));}catch(e){}
+  if(/[?&]classique\b/.test(q)||h==='#classique'){s='';}
+  else if(/[?&](monde|village)\b/.test(q)||h==='#monde'||h==='#village'){s='monde';}
+  else if(/[?&]app=/.test(q)||(h&&h!=='#top')){s='';}
+  else if(m==='monde'){s='monde';}
+  else if(m!=='classique'){s='gate';}
+  if(s)document.documentElement.setAttribute('data-start',s);
+}catch(e){}})();
+</script>
 <noscript><style>
   /* sans JavaScript : tout le contenu reste lisible */
   .reveal,.stagger > *{opacity:1!important;transform:none!important;}
@@ -42,6 +57,32 @@
 <script data-goatcounter="https://grfz9.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
+
+<!-- ============ Accueil : deux façons de visiter ============ -->
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" aria-describedby="gate-desc">
+  <div class="gate-card">
+    <div class="gate-hello" aria-hidden="true">👋</div>
+    <h2 id="gate-title" class="gate-title">Bonjour, je suis Billal.</h2>
+    <p id="gate-desc" class="gate-lede">Étudiant en <b>BTS SIO option SISR</b> (réseaux et cybersécurité), je cherche un <b>stage de 8 semaines, du 18 janvier au 13 mars 2027</b>, en Île-de-France.</p>
+    <p class="gate-q">Mon portfolio existe en deux versions. Choisissez celle qui vous convient :</p>
+    <div class="gate-choices">
+      <button type="button" class="gate-choice gate-main" data-gate="monde">
+        <span class="gate-ico" aria-hidden="true">🗺️</span>
+        <span class="gate-t"><b>Visiter mon village</b><small>Un petit monde à explorer, comme un jeu. Aucune expérience nécessaire : un bouton vous guide d'un lieu à l'autre. Environ 3 minutes.</small></span>
+        <span class="gate-arrow" aria-hidden="true">➜</span>
+      </button>
+      <button type="button" class="gate-choice" data-gate="classique">
+        <span class="gate-ico" aria-hidden="true">📄</span>
+        <span class="gate-t"><b>Version classique</b><small>Une page web normale, à faire défiler. Tout le contenu, tout de suite.</small></span>
+        <span class="gate-arrow" aria-hidden="true">➜</span>
+      </button>
+    </div>
+    <p class="gate-foot">Vous pourrez changer à tout moment. Directement :
+      <a href="CV_Billal_KAAMOUCHI.pdf" target="_blank" rel="noopener">mon CV (PDF)</a> ·
+      <a href="mailto:billalkaamouchi@gmail.com">billalkaamouchi@gmail.com</a></p>
+  </div>
+  <p class="gate-wait" aria-live="polite">Chargement du village…</p>
+</div>
 
 <!-- ============ Séquence de démarrage ============ -->
 <div id="boot" aria-hidden="true">
@@ -73,6 +114,7 @@
       <button class="cmdk-btn" type="button" data-cmdk aria-label="Ouvrir la palette de commandes" aria-keyshortcuts="Control+K Meta+K">
         <span class="cmdk-ico" aria-hidden="true">⌕</span><span class="cmdk-label">Rechercher</span><kbd class="cmdk-kbd">Ctrl K</kbd>
       </button>
+      <button class="btn btn-ghost btn-mini nav-village" type="button" data-app="monde" title="Visiter le portfolio en mode village (touche M)"><span aria-hidden="true">🗺️</span> Village</button>
       <button class="icon-btn" data-app="terminal" title="Ouvrir le terminal (touche T)" aria-label="Ouvrir le terminal">▶_</button>
       <button class="icon-btn" data-app="settings" title="Thèmes &amp; effets" aria-label="Thèmes et effets">◐</button>
       <a class="btn btn-ghost btn-mini" href="CV_Billal_KAAMOUCHI.pdf" target="_blank" rel="noopener">CV ↗</a>
@@ -84,7 +126,7 @@
 <section class="hero wrap" id="top">
   <div class="hero-grid">
     <div class="hero-main">
-      <div class="badge reveal"><span class="dot"></span> Disponible — stage de 8 semaines dès janvier 2027</div>
+      <div class="badge reveal"><span class="dot"></span> Disponible — stage de 8 semaines du 18 janvier au 13 mars 2027</div>
       <h1 class="hero-title reveal"><span class="ht-line">Billal</span><span class="ht-line grad-text">Kaamouchi</span></h1>
       <div class="role reveal"><span id="roletext"></span><span class="caret">&nbsp;</span></div>
       <p class="lede reveal">
@@ -94,6 +136,7 @@
       <div class="cta-row reveal">
         <a class="btn btn-primary" href="#contact">Me contacter <span class="btn-arrow" aria-hidden="true">→</span></a>
         <a class="btn btn-ghost" href="CV_Billal_KAAMOUCHI.pdf" target="_blank" rel="noopener">📄 CV (PDF)</a>
+        <button class="btn btn-ghost" type="button" data-app="monde">🗺️ Visiter en mode village</button>
       </div>
       <div class="stats reveal stagger">
         <div class="stat" style="--sc:var(--c1)"><b data-count="8">0</b><span>semaines de stage</span></div>
@@ -323,8 +366,8 @@
     <article class="card lab-card lab-world-card" style="--ac:var(--c1)">
       <div class="lw-body">
         <div class="lab-top"><div class="lab-ico" aria-hidden="true">🗺️</div><kbd class="lab-key">M</kbd></div>
-        <h3>Monde BK/OS <span class="lw-new">nouveau</span></h3>
-        <p>Un petit monde ouvert en pixel art : promenez-vous dans mon quartier et entrez dans chaque bâtiment pour découvrir mon parcours, du lycée Voillaume au labo NetScan.</p>
+        <h3>Le village <span class="lw-new">nouveau</span></h3>
+        <p>Tout ce portfolio, en version monde ouvert : 14 lieux à visiter, du lycée Voillaume au labo NetScan, avec une visite guidée et des explications en clair. Clavier, souris ou tactile.</p>
         <button class="lab-go lab-go-btn lab-stretch" type="button" data-app="monde">explorer <span>→</span></button>
       </div>
       <div class="lw-preview" aria-hidden="true"><canvas id="world-preview"></canvas></div>
@@ -581,7 +624,7 @@
       <span><kbd>T</kbd> terminal</span>
       <span><kbd>I</kbd> calculateur IP</span>
       <span><kbd>C</kbd> message</span>
-      <span><kbd>M</kbd> monde ouvert</span>
+      <span><kbd>M</kbd> mode village</span>
     </div>
   </div>
   <div class="wrap foot-bottom">
@@ -598,7 +641,7 @@
 <nav class="dock" id="dock" aria-label="Lanceur d'applications">
   <button class="dock-item" data-app="terminal"   style="--dc:var(--c1)">▶_<span class="tip">Terminal</span></button>
   <button class="dock-item" data-app="subnet"     style="--dc:var(--c2)">🖧<span class="tip">Calculateur IP</span></button>
-  <button class="dock-item" data-app="monde"      style="--dc:var(--c1)">🗺️<span class="tip">Monde BK/OS</span></button>
+  <button class="dock-item" data-app="monde"      style="--dc:var(--c1)">🗺️<span class="tip">Mode village</span></button>
   <span class="dock-sep"></span>
   <button class="dock-item" data-app="cv"         style="--dc:var(--c3)">📄<span class="tip">CV</span></button>
   <button class="dock-item" data-app="contact"    style="--dc:var(--c1)">✉️<span class="tip">Contact</span></button>
