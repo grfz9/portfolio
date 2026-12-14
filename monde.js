@@ -181,7 +181,6 @@ const PLACES = [
 ];
 const TOUR = PLACES.map(p => p.id);
 const byId = (id) => PLACES.find(p => p.id === id);
-const LAKE = { cx: 0, cy: 0, rx: .1, ry: .1 };
 
 // point d'interaction : devant la porte (en bas, au centre)
 PLACES.forEach(p => {
@@ -212,10 +211,6 @@ function build(){
 
   ROADS_H.forEach(ry => { for(let x = 1; x < W - 1; x++){ set(x, ry, 1); set(x, ry + 1, 1); } });
   for(let y = 1; y < H - 1; y++){ set(ROAD_V, y, 1); set(ROAD_V + 1, y, 1); }
-  for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){
-    const dx = (x + .5 - LAKE.cx) / LAKE.rx, dy = (y + .5 - LAKE.cy) / LAKE.ry;
-    if(dx * dx + dy * dy <= 1) set(x, y, 3);
-  }
   PLACES.forEach(p => {
     for(let y = p.y; y < p.y + p.h; y++) for(let x = p.x; x < p.x + p.w; x++) set(x, y, p.kind === 'sign' ? 7 : 4);
     if(p.kind === 'sign') set(p.x + 1, p.y + 1, 6);
@@ -272,20 +267,6 @@ function paint(c, g, at, rand, flowers){
   c.fillStyle = '#e6d28a';
   ROADS_H.forEach(ry => { for(let x = 1; x < W - 1; x++){ if(x === ROAD_V || x === ROAD_V + 1) continue; c.fillRect(x * T + 6, (ry + 1) * T - 1, 18, 3); } });
   for(let y = 1; y < H - 1; y++){ if(ROADS_H.some(r => y === r || y === r + 1)) continue; c.fillRect((ROAD_V + 1) * T - 1, y * T + 6, 3, 18); }
-  // lac
-  c.save();
-  c.fillStyle = '#d7c391';
-  c.beginPath(); c.ellipse(LAKE.cx * T, LAKE.cy * T, LAKE.rx * T + 6, LAKE.ry * T + 6, 0, 0, Math.PI * 2); c.fill();
-  c.fillStyle = '#2b6e9b';
-  c.beginPath(); c.ellipse(LAKE.cx * T, LAKE.cy * T, LAKE.rx * T - 2, LAKE.ry * T - 2, 0, 0, Math.PI * 2); c.fill();
-  c.fillStyle = '#3f87b6';
-  c.beginPath(); c.ellipse(LAKE.cx * T - 10, LAKE.cy * T - 8, LAKE.rx * T - 26, LAKE.ry * T - 24, 0, 0, Math.PI * 2); c.fill();
-  c.strokeStyle = '#9fd0ef88'; c.lineWidth = 2;
-  for(let i = 0; i < 6; i++){
-    const x = (LAKE.cx - 2 + rand() * 4) * T, y = (LAKE.cy - 1.4 + rand() * 2.8) * T;
-    c.beginPath(); c.moveTo(x, y); c.lineTo(x + 12, y); c.stroke();
-  }
-  c.restore();
   ROADS_H.forEach(ry => {
     for(let x = 3; x < W - 3; x += 6){
       if(at(x, ry - 1) !== 0) continue;
