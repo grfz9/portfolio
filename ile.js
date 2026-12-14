@@ -38,7 +38,7 @@ function tools(c){
   return {box,frame,oval,words,windowPane,pot};
 }
 
-function building(c,p){
+export function building(c,p){
   c.save(); c.translate(p.ix,p.doorY*32);
   const {box,frame,oval,words,windowPane,pot}=tools(c);
   const tech=p.id==='competences', lab=p.id==='projets', school=p.id==='experiences';

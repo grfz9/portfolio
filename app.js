@@ -85,7 +85,8 @@ function networkBackground(){
 
   function frame(){
     ctx.clearRect(0, 0, w, h);
-    if(document.documentElement.dataset.theme === 'minimal'){ raf = null; return; }
+    if(document.hidden || document.body.matches('.in-world, .no-fx') ||
+       document.documentElement.dataset.theme === 'minimal'){ raf = null; return; }
     const col = accent();
     for(const n of nodes){
       n.x += n.vx; n.y += n.vy;
@@ -116,7 +117,10 @@ function networkBackground(){
   size();
   frame();
   window.addEventListener('resize', size);
-  window.addEventListener('bkos:theme', () => { if(!raf && !document.hidden && !document.body.classList.contains('no-fx')) frame(); });
+  const resume=()=>{if(!raf)frame();};
+  window.addEventListener('bkos:theme',resume);
+  window.addEventListener('bkos:world',resume);
+  window.addEventListener('bkos:effects',resume);
   document.addEventListener('visibilitychange', () => {
     if(document.hidden){ cancelAnimationFrame(raf); raf = null; }
     else if(!raf && !document.body.classList.contains('no-fx')) frame();
@@ -299,6 +303,9 @@ const WM = (() => {
     setTimeout(() => w.el.remove(), 200);
     open.delete(id);
     syncDock();
+    if(w.returnTo?.isConnected && w.el.contains(document.activeElement)){
+      w.returnTo.focus({preventScroll:true});
+    }
   }
 
   function place(el, width, height){
@@ -361,7 +368,17 @@ const WM = (() => {
 
   function launch(id){
     if(id === 'monde'){ openMonde(); return null; }
-    if(open.has(id)){ focus(id); return open.get(id).el; }
+    const returnTo=document.activeElement?.closest('#world') ? document.activeElement : null;
+    if(open.has(id)){
+      focus(id);
+      const w=open.get(id);
+      if(returnTo){
+        w.returnTo=returnTo;
+        w.el.tabIndex=-1;
+        w.el.focus({preventScroll:true});
+      }
+      return w.el;
+    }
     const app = APPS[id];
     if(!app) return null;
     const cfg = typeof app === 'function' ? app() : app;
@@ -391,7 +408,11 @@ const WM = (() => {
 
     const body = $('.win__body', el);
     const cleanup = cfg.render(body, { close: () => close(id), el }) || null;
-    open.set(id, { el, cleanup });
+    open.set(id, { el, cleanup, returnTo });
+    if(returnTo && !el.contains(document.activeElement)){
+      el.tabIndex=-1;
+      el.focus({preventScroll:true});
+    }
 
     $('.wd-close', el).addEventListener('click', () => close(id));
     $('.win__x',   el).addEventListener('click', () => close(id));
@@ -1123,6 +1144,7 @@ const settingsApp = () => ({
       const off = document.body.classList.toggle('no-fx');
       sw.classList.toggle('on', !off);
       store.set('fx', !off);
+      window.dispatchEvent(new Event('bkos:effects'));
     };
     sw.addEventListener('click', toggle);
     sw.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle(); } });
@@ -1249,7 +1271,7 @@ function loadMonde(){
   if(!mondeLoading) mondeLoading = new Promise((ok, ko) => {
     const s = document.createElement('script');
     s.type = 'module';
-    s.src = 'monde.js?v=8';
+    s.src = 'monde.js?v=9';
     s.onload = () => { if(window.BKWorld) ok(window.BKWorld); else { mondeLoading = null; s.remove(); ko(); } };
     s.onerror = () => { mondeLoading = null; s.parentNode && s.parentNode.removeChild(s); ko(); };
     document.head.appendChild(s);

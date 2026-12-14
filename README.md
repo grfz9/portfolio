@@ -13,7 +13,7 @@ redimensionnables et empilables**, lancées depuis le dock en bas de l'écran.
 
 ## L’île de Billal
 
-La visite en pixel art démarre sur la place de la Fontaine. Le bouton **Plan** situe le personnage avec un point rouge et donne accès aux quatre bâtiments. **Y aller** lance une marche guidée jusqu’au prochain lieu.
+La visite en pixel art démarre sur la place de la Fontaine. Le bouton **Plan** (M) situe le personnage avec un point rouge. Choisissez un bâtiment pour y entrer immédiatement ou **À pied** pour suivre le chemin indiqué. **Y aller** lance une marche guidée jusqu’au prochain lieu.
 
 - La maison de Billal regroupe le profil, le CV, les langues et le contact.
 - La salle réseau présente les compétences et les certifications Cisco.
@@ -22,9 +22,17 @@ La visite en pixel art démarre sur la place de la Fontaine. Le bouton **Plan** 
 
 Pour marcher, utilisez les flèches, ZQSD, WASD, la croix tactile ou choisissez un point au sol. Cliquez sur une bulle pour discuter avec un habitant ou sur un objet pour ouvrir sa fiche. Au clavier, approchez-vous puis appuyez sur **E** ou **Entrée**. **Échap** ferme la fiche ou quitte le bâtiment.
 
-Chaque guide propose les fiches de sa salle sous forme de boutons accessibles au clavier. Le navigateur conserve les lieux visités et la position à la fermeture de la visite. Avec la préférence de réduction des animations, les déplacements automatiques sont instantanés.
+**Carnet** (J) donne accès aux quatorze fiches depuis n’importe où sur l’île. Utilisez les flèches gauche et droite ou balayez le texte sur écran tactile pour feuilleter le journal. Chaque guide propose aussi les fiches de sa salle et explique les termes techniques dans son onglet.
+
+Les coches indiquent les fiches consultées. La fiche de l’IUT figure dans deux salles et compte une seule fois dans le carnet. Le navigateur enregistre les fiches consultées, les bâtiments visités et la position extérieure à la fermeture de la visite. Avec la préférence de réduction des animations, les déplacements automatiques sont instantanés.
 
 Pour essayer en local, lancez `python3 -m http.server 3000` à la racine du dossier, puis ouvrez [la visite](http://localhost:3000/?monde) ou [la version classique](http://localhost:3000/?classique). Le serveur HTTP permet de charger les modules JavaScript.
+
+### Vérifier la visite
+
+Le site fonctionne sans dépendance de production. Pour les tests automatisés, utilisez Node.js avec le module Playwright et Chromium installés. Une fois le serveur lancé sur le port 3000, exécutez `node tests/visite.cjs`. La variable `CHROMIUM_PATH` permet d’utiliser un autre exécutable Chromium.
+
+Le test parcourt les quatorze fiches, vérifie la sauvegarde, le retour depuis le CV, les commandes clavier et tactiles, et le plan en portrait et paysage.
 
 ## Applications intégrées
 
