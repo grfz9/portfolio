@@ -462,6 +462,7 @@ function open(){
       <nav class="wd-tools" aria-label="Menu du village">
         <button type="button" class="wd-tool" id="wd-places"><span aria-hidden="true">🧭</span> <span class="wd-l">Tous les lieux</span></button>
         <button type="button" class="wd-tool" id="wd-help" aria-label="Aide : comment jouer"><span aria-hidden="true">?</span> <span class="wd-l">Aide</span></button>
+        <button type="button" class="wd-tool" id="wd-settings" aria-label="Thèmes et effets" title="Thèmes et effets">◐</button>
         <button type="button" class="wd-tool wd-classic" id="wd-classic"><span aria-hidden="true">📄</span> Version classique</button>
       </nav>
     </header>
@@ -606,7 +607,14 @@ function closePanel(){
   S.panel.dataset.kind = '';
   S.root.classList.remove('panel-open');
   S.cv.focus({ preventScroll: true });
-  if(finished){ store.set('monde.fini', true); setTimeout(showEnd, 120); }
+  if(finished){
+    const session = S;
+    const timer = setTimeout(() => {
+      if(S !== session || S.panelOpen) return;
+      store.set('monde.fini', true); showEnd();
+    }, 120);
+    S.cleanups.push(() => clearTimeout(timer));
+  }
 }
 
 const head = (ico, kicker, title, sub) => `
@@ -718,6 +726,7 @@ function wireUI(){
 
   on($('#wd-places', root), 'click', showList);
   on($('#wd-help', root), 'click', () => showTutorial(0));
+  on($('#wd-settings', root), 'click', () => K.launch('settings'));
   on($('#wd-classic', root), 'click', () => K.toClassic('top'));
   on($('#wd-go', root), 'click', goNext);
   on(S.enter, 'click', () => { if(S.near) openPlace(S.near); });
@@ -734,7 +743,7 @@ function wireUI(){
       showTutorial(+v); return;
     }
     if(b.dataset.go){ const p = byId(b.dataset.go); closePanel(); teleport(p); openPlace(p); return; }
-    if(b.dataset.app){ K.launch(b.dataset.app); return; }
+    if(b.dataset.app){ e.stopPropagation(); K.launch(b.dataset.app); return; }
     if(b.dataset.act !== undefined){
       const p = byId(panel.dataset.place), a = p && p.actions[+b.dataset.act];
       if(!a) return;
@@ -801,11 +810,9 @@ function trapTab(e){
   if(!items.length) return;
   const i = items.indexOf(document.activeElement);
   let n = e.shiftKey ? i - 1 : i + 1;
-  if(i === -1) n = 0;
-  if(n < 0 || n >= items.length){
-    e.preventDefault();
-    items[n < 0 ? items.length - 1 : 0].focus();
-  }
+  if(i === -1) n = e.shiftKey ? items.length - 1 : 0;
+  e.preventDefault();
+  items[(n + items.length) % items.length].focus();
   e.stopPropagation();
 }
 
