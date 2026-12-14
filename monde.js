@@ -514,7 +514,8 @@ function open(){
 function close(){
   if(!S) return;
   cancelAnimationFrame(S.raf);
-  store.set('expo.pos', { x: Math.round(S.player.x), y: Math.round(S.player.y) });
+  const pos=S.room ? S.room.outside : S.player;
+  store.set('expo.pos', { x: Math.round(pos.x), y: Math.round(pos.y) });
   S.cleanups.forEach(f => { try { f(); } catch {} });
   S.inerted.forEach(el => { el.inert = false; });
   document.body.classList.remove('in-world');
@@ -565,6 +566,7 @@ function updateProgress(){
 }
 
 function goNext(){
+  if(S.room){leaveRoom();return;}
   const nx = nextPlace();
   if(!nx){ closePanel(); K.launch('contact'); return; }
   walkTo(nx);
@@ -583,6 +585,7 @@ function showPanel(html, focusSel){
   panel.innerHTML = html;
   panel.hidden = false; S.panelOpen = true;
   S.keys.clear(); S.route = null;
+  if(S.room){S.room.target=null;S.room.waypoints=[];S.room.destination=null;}
   S.root.classList.add('panel-open');
   panel.scrollTop = 0;
   const f = $(focusSel || '.wd-p-x', panel);
@@ -590,7 +593,7 @@ function showPanel(html, focusSel){
 }
 function closePanel(){
   if(!S || !S.panelOpen) return;
-  const finished = ['gallery','exhibit'].includes(S.panel.dataset.kind) && S.seen.size === PLACES.length && !store.get('expo.fini', false);
+  const finished = !S.room && ['gallery','exhibit'].includes(S.panel.dataset.kind) && S.seen.size === PLACES.length && !store.get('expo.fini', false);
   S.panel.hidden = true; S.panelOpen = false;
   S.panel.dataset.kind = '';
   S.root.classList.remove('panel-open');
@@ -633,24 +636,141 @@ function showExhibit(p){
   say(`${p.name}, ${p.tag}.`);
 }
 
+/* Walkable museum scene; coordinates are independent of the exterior map. */
+const ROOM_W=768, ROOM_H=576;
+const EXPO_LABELS={maison:'Profil',cv:'Curriculum vitae',langues:'Langues',poste:'Contact',serveurs:'Compétences techniques',cisco:'Certifications Cisco',netscan:'NetScan',atelier:'Montage PC',iut:'Développement / BUT',arcade:'Démonstrations',lycee:'BTS SIO et bac',dhl:'DHL · Maintenance',chantier:'Moncocol',bureau:"Bureau d’études"};
 function openPlace(p){
+  if(S.room) leaveRoom();
+  if(S.panelOpen) closePanel();
   markSeen(p);
-  S.gallery = p.id;
-  const labels = { maison:'Profil',cv:'Curriculum vitae',langues:'Langues',poste:'Contact',serveurs:'Compétences techniques',cisco:'Certifications Cisco',netscan:'NetScan',atelier:'Montage et diagnostic PC',iut:'Développement et BUT Informatique',arcade:'Démonstrations interactives',lycee:'BTS SIO et baccalauréat',dhl:'DHL · Maintenance',chantier:'Moncocol · Travaux publics',bureau:"Stage en bureau d’études" };
-  const exhibits = p.exhibits.map((id,i) => {
-    const e = exhibitById(id);
-    return `<button class="expo-station" type="button" data-exhibit="${id}"><span class="expo-number">${String(i+1).padStart(2,'0')}</span><span class="expo-art" aria-hidden="true">${e.ico}</span><b>${esc(labels[id] || e.name)}</b><small>Consulter l’exposition →</small></button>`;
-  }).join('');
-  showPanel(`
-    ${head(p.ico, 'Espace d’exposition', esc(p.name), esc(p.sub))}
-    <div class="wd-p-body expo-body">
-      <div class="expo-reception"><div class="expo-person" aria-hidden="true"><i></i><b></b></div><div><small>ACCUEIL · GUIDE DE VISITE</small><p>${esc(p.intro)}</p></div></div>
-      <div class="expo-floor" aria-label="Galerie intérieure">${exhibits}</div>
-    </div>
-    <footer class="wd-p-foot"><button type="button" class="btn btn-primary" data-back>Sortir du bâtiment</button><button type="button" class="wd-link" data-next>Continuer la visite guidée</button></footer>`, '.expo-station');
-  S.panel.dataset.kind = 'gallery';
-  S.panel.dataset.place = p.id;
-  say(`Vous entrez dans ${p.name}. Le guide vous accueille.`);
+  S.gallery=p.id;
+  const stations=p.exhibits.map((id,i)=>({
+    id, name:EXPO_LABELS[id] || exhibitById(id).name,
+    x:i%2===0?166:602, y:190+Math.floor(i/2)*112, w:152,h:68
+  }));
+  S.room={place:p, outside:{x:p.ix,y:p.iy}, stations, target:null, near:null};
+  S.player.x=384; S.player.y=504; S.player.dir='up';
+  S.keys.clear(); S.route=null; S.near=null;
+  S.root.classList.add('in-museum');
+  S.enter.hidden=true; S.cv.focus({preventScroll:true});
+  $('#wd-goal-k',S.root).textContent='À L’INTÉRIEUR';
+  $('#wd-goal-name',S.root).textContent=p.name;
+  $('#wd-go',S.root).textContent='Sortir du bâtiment';
+  say('Vous entrez dans '+p.name+'. Approchez-vous du comptoir ou des expositions.');
+}
+function leaveRoom(){
+  if(!S.room)return;
+  const pos=S.room.outside;
+  S.room=null; S.player.x=pos.x;S.player.y=pos.y+24;
+  S.keys.clear();S.route=null;S.near=null; S.enter.hidden=true;
+  S.root.classList.remove('in-museum');updateProgress();
+  S.cv.focus({preventScroll:true});
+}
+function roomObjects(){
+  return [{id:'guide',name:'Réceptionniste',x:384,y:100,w:208,h:66},...S.room.stations,{id:'exit',name:'Sortie',x:384,y:554,w:112,h:22}];
+}
+function roomNear(){
+  return roomObjects().find(o=>Math.abs(S.player.x-o.x)<o.w/2+22 && Math.abs(S.player.y-(o.y+o.h/2))<52)||null;
+}
+function roomInteract(o){
+  if(!o)return;
+  S.room.target=null;S.room.waypoints=[];S.room.destination=null;S.keys.clear();
+  if(o.id==='exit'){leaveRoom();return;}
+  if(o.id==='guide'){
+    const p=S.room.place;
+    showPanel(`${head('◈','Accueil · Guide de visite',esc(p.name))}
+      <div class="wd-p-body"><p class="wd-lead">${esc(p.intro)}</p><p>Approchez-vous des stands pour consulter les expositions. Vous pouvez également choisir un accès direct ci-dessous.</p>
+      <ul class="wd-places">${S.room.stations.map(s=>`<li><button class="wd-place" data-exhibit="${s.id}"><b>${esc(s.name)}</b></button></li>`).join('')}</ul></div>
+      <footer class="wd-p-foot"><button class="btn btn-primary" data-back>Continuer la visite</button></footer>`);
+    S.panel.dataset.kind='guide';return;
+  }
+  showExhibit(exhibitById(o.id));
+}
+function roomBlocked(x,y){
+  if(x<48||x>ROOM_W-48||y<64||y>ROOM_H-18)return true;
+  return roomObjects().filter(o=>o.id!=='exit').some(o=>x>o.x-o.w/2-9&&x<o.x+o.w/2+9&&y>o.y-o.h/2-4&&y<o.y+o.h/2+12);
+}
+function roomUpdate(dt){
+  const P=S.player,R=S.room;
+  let dx=Number(S.keys.has('right'))-Number(S.keys.has('left')),dy=Number(S.keys.has('down'))-Number(S.keys.has('up'));
+  if(dx||dy){R.target=null;R.waypoints=[];R.destination=null;}
+  if(!dx&&!dy&&!R.target&&R.waypoints?.length)R.target=R.waypoints.shift();
+  if(!dx&&!dy&&R.target){
+    const t=R.target;dx=t.x-P.x;dy=t.y-P.y;
+    if(Math.hypot(dx,dy)<5){R.target=null;if(!R.waypoints?.length&&R.destination){const obj=R.destination;R.destination=null;if(roomNear()?.id===obj.id)roomInteract(obj);}P.moving=false;return;}
+  }
+  const len=Math.hypot(dx,dy);P.moving=!!len;if(!len)return;
+  const step=Math.min(175*dt,len>1?len:175*dt);
+  dx=dx/len*step;dy=dy/len*step;
+  if(Math.abs(dx)>Math.abs(dy))P.dir=dx<0?'left':'right';else P.dir=dy<0?'up':'down';
+  if(!roomBlocked(P.x+dx,P.y))P.x+=dx;
+  if(!roomBlocked(P.x,P.y+dy))P.y+=dy;
+  P.step+=dt*10;
+}
+function roomRender(){
+  const {ctx,view,dpr,player:P}=S;
+  const ox=view.w>ROOM_W?(view.w-ROOM_W)/2:-Math.max(0,Math.min(ROOM_W-view.w,P.x-view.w/2));
+  const oy=view.h>ROOM_H?(view.h-ROOM_H)/2:-Math.max(0,Math.min(ROOM_H-view.h,P.y-view.h/2));
+  S.cam.x=-ox;S.cam.y=-oy;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#18202a';ctx.fillRect(0,0,view.w,view.h);
+  ctx.save();ctx.translate(ox,oy);
+  ctx.fillStyle='#303c48';ctx.fillRect(0,0,ROOM_W,ROOM_H);
+  ctx.fillStyle='#c8c0ae';ctx.fillRect(24,44,720,508);
+  for(let y=44;y<552;y+=32)for(let x=24;x<744;x+=32){ctx.fillStyle=((x+y)/32|0)%2?'#c2bbab':'#cec6b6';ctx.fillRect(x,y,31,31);}
+  ctx.fillStyle='#536477';ctx.fillRect(24,16,720,48);
+  ctx.fillStyle='#c3d6e0';ctx.fillRect(35,26,698,7);
+  ctx.fillStyle='#2d4858';ctx.fillRect(340,148,88,380);
+  ctx.fillStyle='#547183';ctx.fillRect(347,148,74,380);
+  ctx.fillStyle='#d5b77e';ctx.fillRect(354,148,2,380);ctx.fillRect(412,148,2,380);
+  for(const x of [44,704])for(const y of [86,490]){ctx.fillStyle='#6b5140';ctx.fillRect(x,y,20,20);ctx.fillStyle='#326449';ctx.fillRect(x-4,y-8,28,21);ctx.fillStyle='#59936c';ctx.fillRect(x,y-12,16,15);}
+  for(const o of roomObjects()){
+    if(o.id==='exit'){ctx.fillStyle='#263a49';ctx.fillRect(o.x-56,538,112,38);ctx.fillStyle='#79cfae';ctx.fillRect(o.x-28,548,56,4);ctx.fillStyle='#fff';ctx.font='bold 12px monospace';ctx.textAlign='center';ctx.fillText('SORTIE',o.x,568);continue;}
+    const x=o.x-o.w/2,y=o.y-o.h/2;
+    ctx.fillStyle='#00000024';ctx.fillRect(x+5,y+8,o.w,o.h);
+    ctx.fillStyle='#374653';ctx.fillRect(x,y,o.w,o.h);
+    ctx.fillStyle='#64798b';ctx.fillRect(x+4,y+4,o.w-8,o.h-12);
+    ctx.fillStyle='#25313e';ctx.fillRect(x,y+o.h-12,o.w,12);
+    if(o.id==='guide'){
+      ctx.fillStyle='#25303d';ctx.fillRect(o.x-11,y-26,22,28);
+      ctx.fillStyle='#bd8967';ctx.fillRect(o.x-8,y-42,16,17);ctx.fillStyle='#292521';ctx.fillRect(o.x-9,y-46,18,8);
+      ctx.fillStyle='#b9c9d1';ctx.fillRect(o.x-42,y+10,25,16);ctx.fillStyle='#202e3a';ctx.fillRect(o.x+25,y+8,26,18);
+    }else{
+      ctx.fillStyle='#20303d';ctx.fillRect(o.x-31,y+5,62,29);ctx.fillStyle='#71b3c0';ctx.fillRect(o.x-27,y+9,54,18);
+      ctx.fillStyle='#d8e6e9';ctx.font='18px sans-serif';ctx.textAlign='center';ctx.fillText(exhibitById(o.id).ico,o.x,y+25);
+    }
+    ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillStyle='#13222e';ctx.fillRect(o.x-o.w/2,y+o.h+3,o.w,21);ctx.fillStyle='#f1f4f6';ctx.fillText(o.name,o.x,y+o.h+18,o.w-6);
+  }
+  drawPlayer(ctx,Math.round(P.x),Math.round(P.y));ctx.restore();
+  const near=S.panelOpen?null:roomNear();S.room.near=near;
+  S.enter.hidden=!near;
+  if(near)S.enter.textContent=(near.id==='guide'?'Parler : ':near.id==='exit'?'': 'Consulter : ')+near.name+(S.touch?'':' · Entrée');
+}
+function roomClick(x,y){
+  const o=roomObjects().find(o=>Math.abs(x-o.x)<o.w/2+12&&Math.abs(y-o.y)<o.h/2+25);
+  if(o&&S.reduced){roomInteract(o);return;}
+  const target=o?{x:o.x,y:o.id==='exit'?548:o.y+o.h/2+33}:{x:Math.max(48,Math.min(720,x)),y:Math.max(64,Math.min(558,y))};
+  // Route around furniture instead of walking straight into an exhibit.
+  const step=16, cols=49, rows=37;
+  const cell=(x,y)=>[Math.round(x/step),Math.round(y/step)];
+  const [sx,sy]=cell(S.player.x,S.player.y),[tx,ty]=cell(target.x,target.y);
+  const key=(x,y)=>y*cols+x;
+  const q=[[sx,sy]], prev=new Map([[key(sx,sy),null]]);
+  let best=q[0],distance=Infinity;
+  for(let i=0;i<q.length;i++){
+    const [cx,cy]=q[i], d=Math.hypot(cx-tx,cy-ty);
+    if(d<distance){best=q[i];distance=d;}
+    if(d===0)break;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const nx=cx+dx,ny=cy+dy,k=key(nx,ny);
+      if(nx<0||ny<0||nx>=cols||ny>=rows||prev.has(k)||roomBlocked(nx*step,ny*step))continue;
+      prev.set(k,[cx,cy]);q.push([nx,ny]);
+    }
+  }
+  const route=[];for(let p=best;p;p=prev.get(key(...p)))route.unshift({x:p[0]*step,y:p[1]*step});
+  if(!roomBlocked(target.x,target.y)&&distance<=1)route.push(target);
+  S.room.target=null;
+  S.room.waypoints=route;
+  S.room.destination=o||null;
 }
 
 const TUTO = [
@@ -734,7 +854,7 @@ function wireUI(){
   on($('#wd-settings', root), 'click', () => K.launch('settings'));
   on($('#wd-classic', root), 'click', () => K.toClassic('top'));
   on($('#wd-go', root), 'click', goNext);
-  on(S.enter, 'click', () => { if(S.near) openPlace(S.near); });
+  on(S.enter, 'click', () => { if(S.room) roomInteract(roomNear()); else if(S.near) openPlace(S.near); });
 
   on(panel, 'click', (e) => {
     const b = e.target.closest('button, a');
@@ -742,14 +862,14 @@ function wireUI(){
     if(b.classList.contains('wd-p-x') || b.hasAttribute('data-back')) return closePanel();
     if(b.hasAttribute('data-next')){ closePanel(); goNext(); return; }
     if(b.dataset.section){ K.toClassic(b.dataset.section); return; }
-    if(b.hasAttribute('data-gallery')){ openPlace(byId(S.gallery)); return; }
+    if(b.hasAttribute('data-gallery')){ closePanel(); return; }
     if(b.dataset.exhibit){ showExhibit(exhibitById(b.dataset.exhibit)); return; }
     if(b.dataset.tuto !== undefined){
       const v = b.dataset.tuto;
       if(v === 'go' || v === 'skip'){ store.set('expo.tuto', true); closePanel(); say('Visite guidée : utilisez le bouton « Y aller ».'); $('#wd-go', root).focus({ preventScroll: true }); return; }
       showTutorial(+v); return;
     }
-    if(b.dataset.go){ const p = byId(b.dataset.go); closePanel(); teleport(p); openPlace(p); return; }
+    if(b.dataset.go){ const p = byId(b.dataset.go); closePanel(); if(S.room) leaveRoom(); teleport(p); openPlace(p); return; }
     if(b.dataset.app){ e.stopPropagation(); K.launch(b.dataset.app); return; }
     if(b.dataset.act !== undefined){
       const p = exhibitById(panel.dataset.place), a = p && p.actions[+b.dataset.act];
@@ -770,7 +890,7 @@ function wireUI(){
     const onCtl = a && (a.tagName === 'BUTTON' || a.tagName === 'A');
     if(e.key === 'Escape'){
       e.preventDefault(); e.stopPropagation();
-      if(S.panelOpen) closePanel(); else showList();
+      if(S.panelOpen) closePanel(); else if(S.room) leaveRoom(); else showList();
       return;
     }
     if(S.panelOpen){
@@ -782,7 +902,7 @@ function wireUI(){
       e.preventDefault(); S.keys.add(DIRS[e.code]); S.route = null;
     } else if(!onCtl && (e.key === 'Enter' || e.key === ' ' || e.code === 'KeyE')){
       e.preventDefault();
-      if(S.near) openPlace(S.near); else goNext();
+      if(S.room) roomInteract(roomNear()); else if(S.near) openPlace(S.near); else goNext();
     }
     // les raccourcis du site (T, P, M…) ne se déclenchent pas pendant la visite
     e.stopPropagation();
@@ -797,6 +917,7 @@ function wireUI(){
     if(S.panelOpen){ closePanel(); return; }
     const r = S.cv.getBoundingClientRect();
     const wx = e.clientX - r.left + S.cam.x, wy = e.clientY - r.top + S.cam.y;
+    if(S.room){roomClick(wx,wy);return;}
     const hit = PLACES.find(p => wx >= p.x * T - 6 && wx <= (p.x + p.w) * T + 6 && wy >= p.y * T - 34 && wy <= (p.doorY + 1) * T);
     if(hit) return walkTo(hit);
     const t = nearestWalkable(Math.floor(wx / T), Math.floor(wy / T));
@@ -851,6 +972,7 @@ const blocked = (x, y) => {
 };
 
 function update(dt){
+  if(S.room){roomUpdate(dt);return;}
   const P = S.player;
   let vx = 0, vy = 0;
   if(S.keys.has('left')) vx -= 1;
@@ -976,6 +1098,7 @@ function drawRoute(ctx){
 }
 
 function render(t){
+  if(S.room){roomRender();return;}
   const { ctx, view, cam, world, dpr, player } = S;
   const ww = W * T, wh = H * T;
   // panneau ouvert sur grand écran : le personnage reste visible à gauche du panneau
