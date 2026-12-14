@@ -1167,3 +1167,15 @@ body.no-fx .marquee-track{animation:none;}
 body.no-fx .bg-aurora i{animation:none;}
 body.no-fx #bg-canvas{display:none;}
 body.no-fx .bg-spot{opacity:0;}
+
+/* Open-world windows and compact mobile controls */
+body.in-world .win__dots .wd-min{display:none;}
+@media (max-width:760px){
+  .wd-top{flex-wrap:wrap;}
+  .wd-prog{flex:1 1 100%;}
+  .wd-tools{margin-left:0;width:100%;justify-content:flex-end;}
+  .wd-tool{min-height:44px;}
+  .wd-tool:first-child{margin-right:auto;}
+  body.in-world .win.maximized{height:100dvh!important;max-height:100dvh;}
+  .wd-panel{max-height:75%;}
+}
