@@ -1197,3 +1197,9 @@ body.in-world .win__dots .wd-min{display:none;}
 .expo-art{display:grid;place-items:center;align-self:stretch;min-height:65px;background:var(--surface-2);font-size:2rem;border-radius:7px;}
 .expo-station small{color:var(--c1);margin-top:auto;}
 @media(max-width:760px){.wd-panel:has(.expo-body){inset:0;width:100%;border-radius:0;max-height:100%;}.expo-reception{padding:14px;gap:12px;margin-bottom:12px;}.expo-person{flex-basis:64px;}.expo-floor{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:8px 0;}.expo-station{min-height:150px;padding:12px;}.expo-station b{overflow-wrap:anywhere;}}
+
+/* Museum scene: keep the movement HUD, hide the exterior minimap. */
+.in-museum .wd-mini{display:none;}
+.in-museum .wd-go{white-space:normal;}
+.in-museum .wd-panel{max-height:calc(100% - 82px);}
+@media(max-width:760px){.in-museum .wd-panel{max-height:75%;}}
