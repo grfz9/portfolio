@@ -48,7 +48,7 @@ function boot(){
     'load profil: BTS SIO · SISR ......... <b>ok</b>',
     'check certifications cisco (2) ...... <b>ok</b>',
     'start window-manager ................ <b>ok</b>',
-    'status stage 8 semaines ............. <b>ouvert</b>'
+    'status portfolio .................... <b>en ligne</b>'
   ];
   let i = 0;
   const tick = () => {
@@ -429,7 +429,7 @@ function terminalApp(){
         <div class="term">
           <div class="term-body" id="t-body"></div>
           <div class="term-chips">
-            ${['whoami','skills','projets','stage','ping 8.8.8.8','neofetch','help'].map(c =>
+            ${['whoami','skills','projets','ping 8.8.8.8','neofetch','help'].map(c =>
               `<button class="term-chip" data-cmd="${c}">${c}</button>`).join('')}
           </div>
           <div class="term-inrow">
@@ -455,8 +455,7 @@ function terminalApp(){
         help: () => say(`commandes : ${Object.keys(CMD).concat(['ping','open','theme','echo'])
           .sort().map(c => `<b>${c}</b>`).join(' · ')}`),
         whoami: () => say(`<b>Billal Kaamouchi</b> — étudiant BTS SIO option SISR.<br>
-          Objectif : administrateur réseau / analyste cybersécurité.<br>
-          <span class="ok">●</span> disponible pour un stage de 8 semaines dès janvier 2027.`),
+          Objectif : administrateur réseau / analyste cybersécurité.`),
         skills: () => say(`<b>réseaux</b>    Windows Server · Active Directory · TCP/IP · VLAN · DHCP/DNS<br>
           <b>sécurité</b>   TryHackMe · ethical hacking · durcissement · pare-feu<br>
           <b>dev</b>        Java · SQL · HTML/CSS/JS · Git<br>
@@ -470,11 +469,6 @@ function terminalApp(){
           <span class="ok">perso/</span><br>
           · <b>Montage &amp; maintenance PC</b> — depuis 2022<br>
           <span class="warn">astuce :</span> <b>open p4</b> pour jouer contre l'IA.`),
-        stage: () => say(`🔎 <b>recherche : stage de 8 semaines</b><br>
-          domaine ... réseau / cybersécurité<br>
-          période ... à partir de janvier 2027<br>
-          zone ...... Île-de-France (permis B + véhicule)<br>
-          contact ... <b>${PROFILE.mail}</b>`),
         contact: () => say(`📧 ${PROFILE.mail}<br>☎️ ${PROFILE.tel}<br>📍 ${PROFILE.ville}`),
         certifs: () => say(`<span class="ok">✔</span> Introduction to Cybersecurity — Cisco<br>
           <span class="ok">✔</span> Ethical Hacker — Cisco`),
@@ -1057,10 +1051,10 @@ const contactApp = () => ({
   title: 'Nouveau message', icon: '✉️', w: 540, h: 540, accent: 'var(--c1)',
   render(body){
     body.innerHTML = `
-      <p>Un stage, une question, une mission ? Ce formulaire prépare simplement l'e-mail dans votre messagerie.</p>
+      <p>Une question, un projet ? Ce formulaire prépare simplement l'e-mail dans votre messagerie.</p>
       <form id="wc-form" style="margin-top:16px">
         <label class="field">De la part de<input type="text" id="wc-name" placeholder="Nom / entreprise" required></label>
-        <label class="field">Objet<input type="text" id="wc-subject" value="Proposition de stage — réseau / cybersécurité"></label>
+        <label class="field">Objet<input type="text" id="wc-subject" value="Contact depuis le portfolio"></label>
         <label class="field">Message<textarea id="wc-msg" placeholder="Bonjour Billal, …" required></textarea></label>
         <button class="btn btn-primary" type="submit" style="align-self:flex-start">Ouvrir dans ma messagerie →</button>
       </form>

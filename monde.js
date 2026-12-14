@@ -18,7 +18,6 @@ const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const T = 32, W = 48, H = 44;
 const ROADS_H = [11, 22, 31, 40];   // chaque route fait deux tuiles de haut
 const ROAD_V = 23;                  // et deux de large
-const STAGE = 'du 18 janvier au 13 mars 2027';
 
 /* ---------- 1. Contenu des lieux ----------
    tag : ce que le lieu présente, en un mot, affiché au-dessus du bâtiment
@@ -32,7 +31,6 @@ const PLACES = [
     x: 27, y: 14, w: 6, h: 6, wall: '#e3d3b4', roof: '#b4493a', sign: 'CHEZ BILLAL',
     html: `<p class="wd-lead">Je m'appelle <b>Billal Kaamouchi</b>. Je suis en 2<sup>e</sup> année de <b>BTS SIO, option SISR</b>, au lycée Voillaume d'Aulnay-sous-Bois.</p>
       <ul class="wd-facts">
-        <li><span>🎯</span><span><b>Je cherche un stage de 8 semaines</b> en réseau ou en cybersécurité, ${STAGE}.</span></li>
         <li><span>📍</span><span>J'habite à Sevran (93), en Île-de-France.</span></li>
         <li><span>🚗</span><span>Permis B et véhicule personnel.</span></li>
         <li><span>🏅</span><span>2 certifications Cisco, 4 projets réalisés, 3 langues parlées.</span></li>
@@ -91,7 +89,7 @@ const PLACES = [
         <li><small>2025 – aujourd'hui</small><b>BTS SIO, option SISR</b><span>Administration de serveurs (Windows Server, Linux), configuration de réseaux, virtualisation et bases de la cybersécurité.</span></li>
         <li><small>2023</small><b>Baccalauréat STI2D</b><span>Sciences et technologies de l'industrie et du développement durable.</span></li>
       </ol>`,
-    clair: `BTS SIO veut dire « Services informatiques aux organisations » : un diplôme bac+2, en deux ans. L'option SISR forme aux réseaux, aux serveurs et à la sécurité. Le stage de 2<sup>e</sup> année dure 8 semaines : ${STAGE}.`,
+    clair: `BTS SIO veut dire « Services informatiques aux organisations » : un diplôme bac+2, en deux ans. L'option SISR forme aux réseaux, aux serveurs et à la sécurité.`,
     actions: [] },
 
   { id: 'iut', kind: 'school', name: 'IUT de Montreuil', tag: 'Formation', sub: '1re année de BUT Informatique', ico: '🏛️', section: 'parcours',
@@ -164,7 +162,7 @@ const PLACES = [
 
   { id: 'poste', kind: 'post', name: 'Bureau de poste', tag: 'Contact', sub: 'pour me joindre', ico: '✉️', section: 'contact',
     x: 34, y: 33, w: 10, h: 6, wall: '#f4d35e', roof: '#1f4e8c', sign: 'POSTE · CONTACT',
-    html: `<p class="wd-lead">Une proposition de stage ${STAGE}, ou simplement une question ? Écrivez-moi ou appelez-moi.</p>
+    html: `<p class="wd-lead">Une question, un projet ? Écrivez-moi ou appelez-moi.</p>
       <div class="wd-badges">
         <a href="mailto:${esc(K.profile.mail)}"><span>✉️</span><span><b>${esc(K.profile.mail)}</b><small>écrire un e-mail</small></span></a>
         <a href="tel:${esc(K.profile.tel.replace(/\s/g, ''))}"><span>☎️</span><span><b>${esc(K.profile.tel)}</b><small>appeler</small></span></a>
@@ -696,7 +694,7 @@ function showEnd(){
   showPanel(`
     ${head('🏆', 'Visite terminée', 'Vous avez tout vu, merci !', `${PLACES.length} lieux sur ${PLACES.length}`)}
     <div class="wd-p-body">
-      <p class="wd-lead">Vous connaissez maintenant mon parcours. Je cherche un stage de 8 semaines en réseau ou en cybersécurité, ${STAGE} : je serais ravi d'en parler avec vous.</p>
+      <p class="wd-lead">Vous connaissez maintenant mon parcours. Une question ? Je serais ravi d'en parler avec vous.</p>
       <div class="wd-acts">
         <button type="button" class="btn btn-primary btn-mini" data-app="contact">✉️ Me contacter</button>
         <button type="button" class="btn btn-ghost btn-mini" data-app="cv">📄 Voir mon CV</button>
