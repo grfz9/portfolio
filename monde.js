@@ -137,7 +137,7 @@ const PLACES = [
   { id: 'chantier', kind: 'site', name: 'Chantier Moncocol', tag: 'Expérience', sub: 'Aubervilliers', ico: '🚧', section: 'parcours',
     x: 4, y: 25, w: 9, h: 5, sign: 'CHANTIER',
     html: `<ol class="wd-time">
-        <li><small>Juillet – août 2026</small><b>Ouvrier de travaux publics (intérim)</b><span>Chantiers de voirie et travaux routiers : maçonnerie, conduite d'engins.</span></li>
+        <li><small>Juillet – août 2026</small><b>Manœuvre (intérim)</b><span>Ouvrier polyvalent sur des chantiers de voirie et de travaux routiers : maçonnerie, conduite d'engins.</span></li>
       </ol>`,
     clair: "Un emploi d'été hors de l'informatique, où comptent la rigueur, la sécurité et le travail en équipe.",
     actions: [] },
