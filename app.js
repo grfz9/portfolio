@@ -1248,7 +1248,7 @@ function loadMonde(){
   if(window.BKWorld) return Promise.resolve(window.BKWorld);
   if(!mondeLoading) mondeLoading = new Promise((ok, ko) => {
     const s = document.createElement('script');
-    s.src = 'monde.js?v=4';
+    s.src = 'monde.js?v=5';
     s.onload = () => { if(window.BKWorld) ok(window.BKWorld); else { mondeLoading = null; s.remove(); ko(); } };
     s.onerror = () => { mondeLoading = null; s.parentNode && s.parentNode.removeChild(s); ko(); };
     document.head.appendChild(s);
@@ -1262,7 +1262,7 @@ function openMonde(){
   document.documentElement.classList.add('world-wait');
   loadMonde()
     .then(w => { w.open(); hideGate(); })
-    .catch(() => { hideGate(); toast("Le village n'a pas pu se charger : voici la version classique."); store.set('mode', 'classique'); })
+    .catch(() => { hideGate(); toast("La visite interactive n'a pas pu se charger : voici la version classique."); store.set('mode', 'classique'); })
     .finally(() => document.documentElement.classList.remove('world-wait'));
 }
 
