@@ -15,38 +15,30 @@ async function run(){
       page.setDefaultTimeout(5000);
       await page.route('https://**/*',route=>route.abort());
       await page.goto('http://127.0.0.1:3000/?classique');
-      const wave=page.locator('.project-tide');
       const nav=page.locator('.navlinks a[href="#projets"]');
       const open=async()=>{
         if(mobile) await page.tap('.nav-toggle');
         await nav.click();
       };
-      // Le défilement libre garde le texte et les liens accessibles.
-      await page.locator('.feat-visual').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
-      await page.waitForSelector('.feat-visual .project-tide');
-      await page.keyboard.press('Escape');
-      assert.equal(await wave.count(),0);
-      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+      await page.evaluate(()=>{
+        window.reveals = [];
+        document.addEventListener('animationstart',e=>{
+          if(e.target.closest('#projets')) window.reveals.push(e.animationName);
+        });
+      });
       await open();
-      await page.waitForSelector('.tide-screen');
-      assert.equal(await wave.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+      await page.waitForFunction(()=>window.reveals.includes('classicRise'));
+      await page.waitForFunction(()=>Math.abs(document.querySelector('#projets').getBoundingClientRect().top-78)<2);
       assert.equal(new URL(page.url()).hash,'#projets');
-      await wave.waitFor({state:'detached'});
-      const bounds=await page.locator('#projets').boundingBox();
-      assert.ok(bounds.y>=0 && bounds.y<100);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),page.viewportSize().width);
-
-      // La transition peut être rejouée ou désactivée en cours de route.
-      await open();
-      await page.waitForSelector('.tide-screen');
+      assert.equal(await page.locator('#projets .proj-card').count(),4);
+      await page.locator('.proj-open').first().click();
+      await page.waitForSelector('.win');
+      await page.keyboard.press('Escape');
       await page.emulateMedia({reducedMotion:'reduce'});
-      await wave.waitFor({state:'detached'});
-      await open();
-      assert.equal(await wave.count(),0);
-      await page.emulateMedia({reducedMotion:'no-preference'});
-      await page.evaluate(()=>document.body.classList.add('no-fx'));
-      await open();
-      assert.equal(await wave.count(),0);
+      await page.locator('#competences').evaluate(el=>el.scrollIntoView());
+      assert.equal(await page.locator('#competences .section-head').evaluate(el=>getComputedStyle(el).animationName),'none');
+      assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).scrollBehavior),'auto');
       await page.close();
       console.log(mobile?'Mobile OK':'Ordinateur OK');
     }

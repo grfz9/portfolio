@@ -701,10 +701,6 @@ canvas.game:focus{outline:none;border-color:var(--c1);box-shadow:0 0 0 2px color
 .switch.on::after{left:22px;background:var(--c1);}
 
 /* ---------- 18. Reveal / boot ---------- */
-.reveal{opacity:0;transform:translateY(26px);transition:opacity .75s var(--ease),transform .75s var(--ease);}
-.reveal.visible{opacity:1;transform:none;}
-.stagger > *{opacity:0;transform:translateY(18px);transition:opacity .55s var(--ease),transform .55s var(--ease);}
-.stagger.visible > *{opacity:1;transform:none;}
 
 #boot{
   position:fixed;inset:0;z-index:999;background:var(--bg);display:flex;
@@ -1151,7 +1147,6 @@ body.no-fx .marquee-track{animation:none;}
   .marquee-track{animation:none;flex-wrap:wrap;width:auto;justify-content:center;row-gap:8px;}
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;}
   html{scroll-behavior:auto;}
-  .reveal,.stagger > *{opacity:1;transform:none;}
 }
 body.no-fx .bg-aurora i{animation:none;}
 body.no-fx #bg-canvas{display:none;}
@@ -1584,35 +1579,41 @@ body.in-world .win__dots .wd-min{display:none;}
 .lw-preview{background:#132441;}
 
 /* Entrée de la version classique et transitions de navigation */
-@keyframes classicRise{from{opacity:0;translate:0 18px;}}
-@keyframes rackIn{from{opacity:0;scale:.94;translate:0 18px;}}
+@keyframes classicRise{from{opacity:0;translate:0 10px;}}
+@keyframes rackIn{from{opacity:0;scale:.98;translate:0 10px;}}
 @keyframes panelIn{from{opacity:0;scale:.97;translate:0 -6px;}}
-@keyframes lineIn{from{scale:0 1;}}
+html:has(body.classic.no-fx){scroll-behavior:auto;}
 @keyframes cityIn{from{opacity:0;}}
 @media(prefers-reduced-motion:no-preference){
   :root:not([data-start]) .classic:not(.no-fx,.in-world) .intro > *{
-    animation:classicRise .58s var(--ease) backwards;
+    animation:classicRise .42s var(--ease) backwards;
     animation-delay:var(--entry,0s);
   }
   .intro .hero-title{--entry:60ms;}
   .intro .specialty{--entry:125ms;}
   .intro .summary{--entry:185ms;}
   .intro .intro-actions{--entry:240ms;}
-  :root:not([data-start]) .classic:not(.no-fx,.in-world) .rack{animation:rackIn .78s var(--ease) 105ms backwards;}
-  :root:not([data-start]) .classic:not(.no-fx,.in-world) .profile-strip{animation:classicRise .55s var(--ease) .32s backwards;}
+  :root:not([data-start]) .classic:not(.no-fx,.in-world) .rack{animation:rackIn .55s var(--ease) 105ms backwards;}
+  :root:not([data-start]) .classic:not(.no-fx,.in-world) .profile-strip{animation:classicRise .42s var(--ease) .19s backwards;}
   .classic:not(.no-fx) .wd{animation:cityIn .3s ease-out;}
   .classic:not(.no-fx) :is(.dock,.navlinks).is-open{animation:panelIn .21s var(--ease);transform-origin:top right;}
-  .classic:not(.no-fx) .navlinks a.active:after{animation:lineIn .33s var(--ease);transform-origin:left;}
+  .classic:not(.no-fx) .arriving{animation:classicRise .38s cubic-bezier(.22,.7,.25,1) var(--reveal-delay,0ms) backwards;}
+  .classic:not(.no-fx) .navlinks a::after{
+    content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--signal);
+    transform:scaleX(0);transform-origin:left;transition:transform .23s var(--ease);
+  }
+  .classic:not(.no-fx) .navlinks a:is(.active,:hover,:focus-visible)::after{transform:scaleX(1);}
+  .classic:not(.no-fx) .proj-card{transition:border-color .22s,box-shadow .25s var(--ease),transform .25s var(--ease);}
+  @media(hover:hover){
+    .classic:not(.no-fx) .proj-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px #121b2810;}
+  }
   .classic:not(.no-fx) .intro-actions :is(span,svg){transition:translate .24s var(--ease);}
   .classic:not(.no-fx) .intro-actions a:is(:hover,:focus-visible) span{translate:0 3px;}
   .classic:not(.no-fx) .intro-actions a:is(:hover,:focus-visible) svg{translate:2px -2px;}
-  .classic:not(.no-fx) .projects-grid.visible .phone{animation:classicRise .68s var(--ease) .14s backwards;}
-  .classic:not(.no-fx) .projects-grid.visible .phone-back{animation-delay:.26s;}
   .classic:not(.no-fx) .proj-card .out-arrow{transition:translate .24s var(--ease);}
   .classic:not(.no-fx) .proj-card:is(:hover,:focus-within) .proj-open .out-arrow{translate:3px -3px;}
   .classic:not(.no-fx),.classic:not(.no-fx) .topbar{transition:background-color .32s ease,color .25s ease;}
 }
-.classic.no-fx :is(.reveal,.stagger > *){transition:none;opacity:1;transform:none;}
 
 /* Schéma logique accessible depuis le globe ou le plan */
 .wd-panel[data-kind=network]{--binding:#1f505e;--ribbon:#ffda8b;}
@@ -1628,8 +1629,3 @@ body.in-world .win__dots .wd-min{display:none;}
   .city-net small{font-size:11px;}
   .wd-panel[data-kind=list] .journal-foot button{font-size:12px;padding:10px 6px;}
 }
-
-/* Vague des projets, derrière la navigation et sans capture de clics. */
-.project-tide{position:absolute;inset:0;z-index:3;display:block;width:100%;height:100%;pointer-events:none;}
-.project-tide.tide-screen{position:fixed;z-index:55;}
-@media(prefers-reduced-motion:reduce){.project-tide{display:none;}}

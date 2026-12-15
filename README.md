@@ -11,7 +11,7 @@ Le lien `?classique` ouvre directement la présentation de Billal et ses quatre 
 Le bouton en forme de grille dans la barre de navigation donne accès aux outils.
 Les fiches et les démos s’ouvrent dans des fenêtres déplaçables et redimensionnables.
 
-Le lien **Projets** déclenche une vague animée. En défilement libre, elle reste dans le visuel NetScan. Échap interrompt l’effet. Le réglage **Animations et transitions** et la réduction des animations du système permettent de le désactiver.
+Les titres et les cartes apparaissent progressivement au défilement. Le réglage **Animations et transitions** et la réduction des animations du système permettent de désactiver cet effet.
 
 ## La ville de Billal
 
@@ -34,7 +34,7 @@ Pour essayer en local, lancez `python3 -m http.server 3000` à la racine du doss
 
 Le site fonctionne sans dépendance de production. Pour les tests automatisés, utilisez Node.js avec le module Playwright et Chromium installés. Une fois le serveur lancé sur le port 3000, exécutez `node tests/visite.cjs`. La variable `CHROMIUM_PATH` permet d’utiliser un autre exécutable Chromium.
 
-Exécutez aussi `node tests/projets.cjs` pour tester la transition aquatique sur ordinateur et mobile.
+Exécutez aussi `node tests/projets.cjs` pour tester la navigation vers les projets sur ordinateur et mobile.
 
 Le test de visite parcourt les quatorze fiches, vérifie la sauvegarde, le retour depuis le CV, les commandes clavier et tactiles, et le plan en portrait et paysage.
 

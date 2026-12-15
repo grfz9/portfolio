@@ -137,196 +137,25 @@ function spotlight(){
 
 /* ---------- 4. Animations de page ---------- */
 function revealOnScroll(){
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(en => {
-      if(!en.isIntersecting) return;
-      en.target.classList.add('visible');
-      io.unobserve(en.target);
-    });
-  }, { threshold: .12, rootMargin: '0px 0px -40px 0px' });
-  $$('.reveal').forEach(el => io.observe(el));
-
-  // décalage progressif des enfants d'un conteneur .stagger
-  const so = new IntersectionObserver((entries) => {
-    entries.forEach(en => {
-      if(!en.isIntersecting) return;
-      Array.from(en.target.children).forEach((c, i) => { c.style.transitionDelay = (i * 85) + 'ms'; });
-      en.target.classList.add('visible');
-      so.unobserve(en.target);
-    });
-  }, { threshold: .1 });
-  $$('.stagger').forEach(el => so.observe(el));
-}
-
-/* La vague accompagne les liens natifs. Au défilement, elle se limite au visuel NetScan. */
-function projectTide(){
-  const visual = $('#projets .feat-visual');
-  if(!visual) return;
-  let frame, canvas;
-  function clear(){
-    cancelAnimationFrame(frame);
-    canvas?.remove();
-    canvas = null;
-  }
-  const enabled = () => !reduced() && !document.hidden &&
-    !document.documentElement.dataset.start && !document.body.matches('.no-fx, .in-world');
-
-  function play(full){
-    clear();
-    if(!enabled()) return;
-    canvas = document.createElement('canvas');
-    canvas.className = full ? 'project-tide tide-screen' : 'project-tide';
-    canvas.setAttribute('aria-hidden','true');
-    const ctx = canvas.getContext('2d');
-    if(!ctx) return clear();
-    (full ? document.body : visual).append(canvas);
-    const w=canvas.clientWidth, h=canvas.clientHeight;
-    if(!w || !h) return clear();
-    const dpr=Math.min(devicePixelRatio, 2, Math.sqrt(2400000/(w*h)));
-    canvas.width=Math.round(w*dpr);
-    canvas.height=Math.round(h*dpr);
-    ctx.scale(canvas.width/w,canvas.height/h);
-    const start=performance.now();
-    const duration=full ? 1580 : 1320;
-    function tick(now){
-      const progress=Math.max(0,(now-start)/duration);
-      if(!enabled() || progress>=1) return clear();
-      drawTide(ctx,w,h,progress);
-      frame=requestAnimationFrame(tick);
+  // Chaque carte apparaît à son entrée dans la fenêtre, même sur une seule colonne.
+  const items = $$('.reveal:not(.stagger), .stagger > *');
+  const observer = new IntersectionObserver(entries => {
+    let lastRow = null, delay = 0;
+    for(const entry of entries){
+      if(!entry.isIntersecting) continue;
+      const el = entry.target;
+      observer.unobserve(el);
+      if(reduced() || document.body.classList.contains('no-fx')) continue;
+      const row = Math.round(entry.boundingClientRect.top);
+      delay = row === lastRow ? Math.min(120, delay + 45) : 0;
+      lastRow = row;
+      el.style.setProperty('--reveal-delay', delay + 'ms');
+      el.classList.add('arriving');
+      el.addEventListener('animationend', () => el.classList.remove('arriving'), {once:true});
     }
-    frame=requestAnimationFrame(tick);
-  }
-
-  const observer=new IntersectionObserver(entries=>{
-    if(!entries.some(e=>e.intersectionRatio>=.38) || !enabled()) return;
-    observer.disconnect();
-    if(!canvas) play(false);
-  },{threshold:.38});
-  observer.observe(visual);
-  function enter(){
-    observer.disconnect();
-    play(true);
-  }
-  document.addEventListener('click',e=>{
-    if(e.defaultPrevented || e.button!==0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    const link=e.target.closest('a[href]');
-    if(link?.getAttribute('href')==='#projets') enter();
-    else if(link || e.target.closest('button')) clear();
-  });
-  document.addEventListener('keydown',e=>{ if(e.key==='Escape') clear(); });
-  window.addEventListener('pagehide',clear);
-  window.addEventListener('popstate',()=>{ if(location.hash!=='#projets') clear(); });
-  return enter;
+  }, {rootMargin:'0px 0px 12px'});
+  items.forEach(el => observer.observe(el));
 }
-
-// Le bateau suit la hauteur et la pente locales de la houle.
-function paperBoat(c,x,y,angle,size){
-  c.save();
-  c.translate(x,y);
-  c.rotate(angle);
-  c.scale(size,size);
-  c.strokeStyle='#15293a';
-  c.lineJoin='round';
-  c.lineWidth=2.3;
-  function fold(color,points){
-    c.beginPath();
-    for(const [a,b] of points)c.lineTo(a,b);
-    c.closePath();
-    c.fillStyle=color;
-    c.fill();
-    c.stroke();
-  }
-  fold('#de4725',[[-86,-45],[2,-31],[88,-48],[44,-3],[-45,-3]]);
-  fold('#fff8da',[[-48,-15],[0,-78],[45,-15]]);
-  fold('#ffcc8f',[[0,-78],[45,-15],[6,-19]]);
-  fold('#ff702e',[[-86,-45],[0,-16],[88,-48],[48,1],[-45,1]]);
-  fold('#ff9c4a',[[-86,-45],[0,-16],[-45,1]]);
-  fold('#d84522',[[0,-16],[88,-48],[48,1]]);
-  c.restore();
-}
-
-function drawTide(c,w,h,t){
-  const tau=Math.PI*2;
-  const scale=Math.min(1.05,w/480,h/430);
-  const amplitude=Math.min(h*.063,w*.065,62);
-  // Montée rapide et reflux plus long, avec trois trains de vagues déphasés.
-  const phase=t<.42 ? t/.42 : (1-t)/.58;
-  const bottom=h+160*scale;
-  const level=bottom-(bottom-h*.20)*(.5-.5*Math.cos(Math.PI*phase));
-  const swell=(x,layer=0)=>{
-    const u=x/w*tau;
-    return level+layer*amplitude*1.38+amplitude*(
-      .88*Math.sin(1.23*u-t*6+layer*1.5)+
-      .37*Math.sin(2.44*u+t*8+layer)+
-      .13*Math.sin(4.7*u-t*10-layer));
-  };
-  c.clearRect(0,0,w,h);
-  function water(layer,top,bottom,edge,line){
-    const fill=c.createLinearGradient(0,level+layer*amplitude,0,Math.max(h,level+layer*amplitude+1));
-    fill.addColorStop(0,top);
-    fill.addColorStop(1,bottom);
-    c.beginPath();
-    for(let i=0;i<=180;i++){
-      const x=w*i/180;
-      c.lineTo(x,swell(x,layer));
-    }
-    c.strokeStyle=edge;c.lineWidth=line*scale;c.stroke();
-    c.lineTo(w,h+160);c.lineTo(0,h+160);
-    c.fillStyle=fill;c.fill();
-  }
-  water(-.55,'#8dece9bb','#0e88bc','#cdfff9',3);
-  const x=w*(.23+.54*t), y=swell(x);
-  const angle=Math.atan2(swell(x+15)-swell(x-15),30)*.68;
-  paperBoat(c,x,y+4*scale,angle,scale);
-  water(0,'#2fd9d4','#0860af','#ecffff',5);
-  water(1,'#0eb4cf','#1047a0','#67ede3',2);
-  water(2,'#148bca','#102962','#48c7e4',2);
-
-  // Sillage et gouttes soulevées par la coque.
-  for(let i=0;i<24;i++){
-    const age=(i*.382+t*3)%1;
-    const px=x-(40+110*age)*scale;
-    const py=swell(px)+(1-age)*Math.sin(i*17)*11*scale;
-    c.fillStyle='rgba(245,255,255,'+(.87*(1-age))+')';
-    c.beginPath();
-    c.ellipse(px,py,(5+age*7)*scale,2.1*scale,angle,0,tau);
-    c.fill();
-  }
-  for(let i=0;i<11;i++){
-    const age=(i*.618+t*4)%1;
-    const px=x+(44+age*32)*scale;
-    const py=swell(px)-Math.sin(age*Math.PI)*(7+i%4*5)*scale;
-    c.fillStyle='#beffff';
-    c.beginPath();c.arc(px,py,scale*(1+i%3),0,tau);c.fill();
-  }
-  // Reflets discontinus le long de la crête et bulles ascendantes.
-  c.lineCap='round';
-  for(let i=0;i<36;i++){
-    const a=((i*.618+t*.12)%1)*w;
-    const depth=(8+(i%6)**2*1.6)*scale;
-    const len=(5+i%5*7)*scale;
-    c.strokeStyle=i%3?'#cefff897':'#ffffffde';
-    c.lineWidth=(i%3+1)*scale;
-    c.beginPath();
-    c.moveTo(a,swell(a)+depth);
-    c.lineTo(a+len,swell(a+len)+depth);
-    c.stroke();
-  }
-  for(let i=0;i<Math.min(85,w/12+12);i++){
-    const u=((i*i*.45731)%1+t*(.67+(i%5)*.11))%1;
-    const bx=w*((i*.61803+.026*Math.sin(t*7+i*13))%1);
-    const by=swell(bx)+(1-u)*(h*.7);
-    const radius=(1.5+i%7)*scale*Math.sin(u*Math.PI);
-    c.beginPath();c.arc(bx,by,radius,0,tau);
-    c.strokeStyle='#b8faff80';c.lineWidth=1.5*scale;c.stroke();
-    c.fillStyle='#d2ffff29';c.fill();
-    if(radius>4){
-      c.beginPath();c.arc(bx-radius*.29,by-radius*.37,radius*.19,0,tau);
-      c.fillStyle='#deffffb8';c.fill();
-    }
-  }
-}
-
 
 function animateMeters(){
   // on observe la barre et non le remplissage : en anneau, le remplissage est masqué et ne serait jamais « visible »
@@ -1447,7 +1276,6 @@ function toClassic(section){
   const target = section && section !== 'top' ? document.getElementById(section) : null;
   if(target){
     target.scrollIntoView({ behavior: 'auto', block: 'start' });
-    $$('.reveal', target).forEach(el => el.classList.add('visible'));
   } else window.scrollTo(0, 0);
   const focusable = target ? $('h2', target) : $('.hero-title');
   if(focusable){ focusable.setAttribute('tabindex', '-1'); focusable.focus({ preventScroll: true }); }
@@ -1733,8 +1561,7 @@ function commandPalette(){
   if(isMac) $$('.cmdk-kbd').forEach(k => { k.textContent = '⌘ K'; });
 
   const go = (id) => () => {
-    if(id==='projets') enterProjects?.();
-    document.getElementById(id).scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' });
+    document.getElementById(id).scrollIntoView({ behavior: reduced() || document.body.classList.contains('no-fx') ? 'instant' : 'smooth' });
   };
   const app = (id) => () => WM.launch(id);
   const items = [
@@ -1863,7 +1690,6 @@ gate();
 networkBackground();
 spotlight();
 revealOnScroll();
-const enterProjects=projectTide();
 animateMeters();
 animateCounters();
 trackTabs();
