@@ -1556,3 +1556,21 @@ body.in-world .win__dots .wd-min{display:none;}
 }
 .out-arrow{display:inline-block;width:.68em;height:.68em;border-top:1.6px solid;border-right:1.6px solid;position:relative;}
 .out-arrow::after{content:"";position:absolute;top:0;right:0;width:135%;height:1.6px;background:currentColor;transform-origin:top right;transform:rotate(-45deg);}
+
+/* Premiers pas sur l’île */
+.wd .wd-panel[data-kind=intro]{width:min(510px,92%);max-height:92%;overflow:hidden;}
+.tour-art{position:relative;flex:none;border-bottom:3px solid #20233a;}
+.tour-art canvas{display:block;width:100%;image-rendering:pixelated;}
+.tour-art b{position:absolute;left:60%;top:6%;transform:translateX(-50%);white-space:nowrap;background:#fff9de;border:2px solid #20233a;border-radius:10px;padding:3px 9px;font:800 clamp(12px,3vw,16px) var(--sans);}
+.tour-copy{padding:20px 24px;overflow:auto;font:500 16px/1.48 var(--sans);}
+.tour-copy small{color:#934023;font:800 13px var(--mono);text-transform:uppercase;letter-spacing:.07em;}
+.tour-copy h2{margin:5px 0;font:900 clamp(21px,5vw,29px)/1.15 var(--mono);letter-spacing:-.05em;}
+.tour-copy p{margin:10px 0 0;}
+.tour-copy kbd{font:bold 14px var(--mono);background:#ffde8e;padding:1px 5px;border:1px solid #985632;border-radius:4px;}
+.tour-copy + .journal-foot [data-gallery]{margin:0 auto 0 0;background:transparent;border-color:transparent;box-shadow:none;padding-inline:4px;}
+.tour-copy + .journal-foot button:last-child{background:#ffc958;}
+@media(max-width:480px){
+  .tour-copy{padding:16px;font-size:15px;}
+  .tour-copy + .journal-foot button{padding:10px 9px;font-size:13px;}
+}
+@media(max-height:500px){.tour-art{display:none;}.tour-copy{padding:10px 16px;font-size:14px;}}

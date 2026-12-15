@@ -1250,7 +1250,7 @@ function loadMonde(){
   if(!mondeLoading) mondeLoading = new Promise((ok, ko) => {
     const s = document.createElement('script');
     s.type = 'module';
-    s.src = 'monde.js?v=9';
+    s.src = 'monde.js?v=11';
     s.onload = () => { if(window.BKWorld) ok(window.BKWorld); else { mondeLoading = null; s.remove(); ko(); } };
     s.onerror = () => { mondeLoading = null; s.parentNode && s.parentNode.removeChild(s); ko(); };
     document.head.appendChild(s);

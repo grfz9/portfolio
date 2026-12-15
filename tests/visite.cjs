@@ -14,7 +14,20 @@ async function testJournal(page) {
   const panel = page.locator('#wd-panel');
   const pages = new Set();
   await page.goto(url);
+  await page.waitForSelector('[data-intro="1"]');
+  assert.match(await panel.innerText(), /clavier/);
+  await page.keyboard.press('Enter');
+  assert.match(await panel.innerText(), /Lina/);
+  await panel.locator('[data-intro="0"]').click();
+  for(let i=1;i<=3;i++)await panel.locator('[data-intro="'+i+'"]').click();
+  assert.ok(await panel.isHidden());
+  await page.click('#wd-help');
+  await panel.locator('[data-intro="0"]').click();
+  await page.keyboard.press('Escape');
+  assert.ok(await panel.isHidden());
+  await page.reload();
   await page.waitForSelector('#wd-book');
+  assert.ok(await panel.isHidden());
   await page.keyboard.press('j');
   for (const [chapter, ids] of Object.entries(chapters)) {
     await panel.locator('[data-chapter="' + chapter + '"]').click();
@@ -61,6 +74,10 @@ async function testJournal(page) {
 
 async function testTouch(page) {
   await page.goto(url);
+  await page.waitForSelector('[data-intro="1"]');
+  assert.match(await page.locator('#wd-panel').innerText(),/Touche le sol/);
+  await page.tap('[data-gallery]');
+  await page.reload();
   await page.tap('#wd-book');
   await page.tap('[data-chapter="projets"]');
   await page.tap('[data-exhibit="netscan"]');

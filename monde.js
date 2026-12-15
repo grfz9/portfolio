@@ -357,6 +357,11 @@ function open(){
   S.raf = requestAnimationFrame(loop);
   S.cv.focus({ preventScroll: true });
 
+  const returning=Boolean(saved || seen.size || opened.size);
+  if(!store.get('ile.tuto',returning)){
+    store.set('ile.tuto',false);
+    return showIntro();
+  }
   say('Bienvenue sur l’île de Billal. Sélectionnez une bulle pour parler ou un bâtiment pour le visiter.');
 }
 
@@ -434,6 +439,7 @@ function showPanel(html, focusSel){
 }
 function closePanel(){
   if(!S || !S.panelOpen) return;
+  if(S.panel.dataset.kind==='intro')store.set('ile.tuto',true);
   S.panel.hidden = true; S.panelOpen = false; S.repaint=true;
   S.panel.dataset.kind = '';
   S.panel.removeAttribute('data-place');
@@ -715,11 +721,50 @@ function journalHeader(kicker,title){
     <button class="wd-p-x" aria-label="Fermer">×</button></header>`;
 }
 
+function showIntro(step=0){
+  const touch=S.touch;
+  const steps=[
+    ['Bienvenue sur l’île !', 'Ton personnage porte une <b>casquette rouge</b>. Tu pars de la place de la Fontaine.',
+      touch?'Touche le sol pour marcher ou utilise les flèches à l’écran.':'Clique sur le sol pour marcher ou utilise les flèches du clavier, ZQSD ou WASD.'],
+    ['Parle et explore', 'Lina connaît bien l’île. '+(touch?'Touche sa bulle pour lui parler.':'Clique sur sa bulle ou approche-toi et appuie sur <kbd>E</kbd>.'),
+      touch?'Touche un bâtiment pour y entrer, puis un objet marqué de crochets dorés pour lire sa fiche.':'Clique sur un bâtiment pour y entrer. Près d’un objet marqué de crochets dorés, appuie sur <kbd>E</kbd> pour lire sa fiche.'],
+    ['À toi de jouer !', 'Le <b>Plan</b>'+(touch?'':' <kbd>M</kbd>')+' te guide vers les quatre bâtiments. Le <b>Carnet</b>'+(touch?'':' <kbd>J</kbd>')+' garde la trace des 14 fiches que tu découvres.',
+      'Pour commencer, rejoins la maison au toit rouge en haut à gauche. Tu y trouveras le profil et le CV de Billal.']
+  ];
+  const [title,lead,tip]=steps[step];
+  S.panel.dataset.kind='intro';
+  showPanel(`
+    <div class="tour-art" aria-hidden="true">
+      <canvas width="360" height="112"></canvas>
+      ${step===1?'<b>Salut, moi c’est Lina !</b>':''}
+    </div>
+    <div class="tour-copy" aria-live="polite">
+      <small>Premiers pas · ${step+1} / 3</small>
+      <h2 id="wd-p-title">${title}</h2>
+      <p>${lead}</p><p>${tip}</p>
+    </div>
+    <footer class="journal-foot">
+      <button data-gallery>Passer</button>
+      ${step?`<button data-intro="${step-1}" aria-label="Étape précédente">←</button>`:''}
+      <button data-intro="${step+1}">${step===2?'Explorer':'Suivant'} →</button>
+    </footer>`, '[data-intro="'+(step+1)+'"]');
+  const c=$('canvas',S.panel).getContext('2d');
+  c.imageSmoothingEnabled=false;
+  if(step===2){
+    const house=PLACES[0];
+    c.drawImage(S.world.off,house.ix-216,house.iy-134,432,134,0,0,360,112);
+  }else{
+    c.drawImage(S.world.off,444,356,360,112,0,0,360,112);
+    actor(c,step?140:180,87,hero,step?'right':'down');
+    if(step)actor(c,216,87,residents[0].style,'left');
+  }
+}
+
 function showTutorial(){
   S.panel.dataset.kind='help';
   showPanel(`${journalHeader('Île de Billal','Comment explorer ?')}
     <div class="wd-p-body" tabindex="0">
-      <p>Ton personnage porte une casquette rouge. Sur le plan, suis le point rouge.</p>
+      <div class="journal-actions"><button data-intro="0">Revoir le tutoriel</button></div><p>Ton personnage porte une casquette rouge. Sur le plan, suis le point rouge.</p>
       <p><b>Marcher</b> — Touche le sol ou utilise les flèches, ZQSD ou WASD.</p>
       <p><b>Discuter</b> — Sélectionne une bulle ou approche-toi et appuie sur <kbd>E</kbd> ou <kbd>Entrée</kbd>.</p>
       <p><b>Explorer</b> — Touche un bâtiment, puis un objet dans la salle. Les crochets dorés indiquent ce que tu peux examiner avec <kbd>E</kbd>.</p>
@@ -838,6 +883,10 @@ function wireUI(){
     }
     const b = e.target.closest('button, a');
     if(!b) return;
+    if(b.hasAttribute('data-intro')){
+      const step=Number(b.dataset.intro);
+      return step===3?closePanel():showIntro(step);
+    }
     if(b.classList.contains('wd-p-x') || b.hasAttribute('data-back')) return closePanel();
     if(b.dataset.section){ K.toClassic(b.dataset.section); return; }
     if(b.hasAttribute('data-gallery')){ closePanel(); return; }
@@ -876,6 +925,12 @@ function wireUI(){
     if(e.ctrlKey || e.metaKey || e.altKey) return;
     if(e.key === 'Tab') return trapTab(e);
     const onCtl = a && (a.tagName === 'BUTTON' || a.tagName === 'A');
+    if(panel.dataset.kind==='intro'){
+      e.stopPropagation();
+      if(e.key==='Escape'){ e.preventDefault(); closePanel(); }
+      if(e.repeat && e.key==='Enter')e.preventDefault();
+      return;
+    }
     if(e.code==='KeyM'){
       e.preventDefault(); e.stopPropagation();
       if(!e.repeat){
@@ -945,8 +1000,8 @@ function wireUI(){
   // --- souris / tactile : on marche jusqu'au point touché ---
   on(S.cv, 'pointerdown', (e) => {
     S.repaint=true;
+    if(S.panelOpen){ if(panel.dataset.kind!=='intro')closePanel(); return; }
     S.cv.focus({ preventScroll: true });
-    if(S.panelOpen){ closePanel(); return; }
     const r = S.cv.getBoundingClientRect();
     const x=e.clientX-r.left,y=e.clientY-r.top;
     const wx=x/S.cam.zoom+S.cam.x,wy=y/S.cam.zoom+S.cam.y;
