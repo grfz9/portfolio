@@ -5,11 +5,11 @@ construit à la main en HTML / CSS / JavaScript, sans framework ni dépendance.
 
 👉 **https://grfz9.github.io/portfolio/**
 
-## L'idée : « BK/OS »
+## Version classique
 
-Plutôt qu'une page qui déroule des informations, le site se comporte comme un petit système
-d'exploitation. Les contenus et les démos s'ouvrent dans des **fenêtres déplaçables,
-redimensionnables et empilables**, lancées depuis le dock en bas de l'écran.
+Le lien `?classique` ouvre directement la présentation de Billal et ses quatre projets.
+Le bouton en forme de grille dans la barre de navigation donne accès aux outils.
+Les fiches et les démos s’ouvrent dans des fenêtres déplaçables et redimensionnables.
 
 ## L’île de Billal
 
@@ -43,17 +43,17 @@ Le test parcourt les quatorze fiches, vérifie la sauvegarde, le retour depuis l
 | ♟️ Puissance 4 | Portage web du projet Java, avec une IA minimax à élagage alpha-bêta en 3 niveaux |
 | 👾 Space Invaders | Jeu canvas, clavier ou tactile |
 | 🗺️ Île de Billal | Quatre bâtiments, huit personnages et quatorze fiches |
-| 📄 CV · ✉️ Contact · ◐ Thèmes | Lecteur PDF intégré, formulaire mailto, et 5 thèmes de couleurs |
+| 📄 CV · ✉️ Contact · ◐ Thèmes | Lecteur PDF intégré, formulaire mailto, et 6 thèmes de couleurs |
 
 ## Fonctionnalités
 
-- 5 thèmes : Minimal (par défaut, fond uni et une seule couleur), Cyber, Aurora, Solar, Clair ; le choix est mémorisé dans le navigateur
+- Le thème Papier est proposé par défaut. Les préférences sont mémorisées pour les six thèmes (Papier, Minimal, Cyber, Aurora, Solar et Clair).
 - Séquence de démarrage au premier chargement
 - Fond animé : maillage réseau en canvas, halos colorés, halo de souris
 - Animations d'apparition au scroll, compteurs et jauges de compétences
 - Palette de commandes `Ctrl K` / `⌘ K` : sections, applications, projets, thèmes et liens, au clavier
 - Raccourcis clavier : `T` terminal · `P` Puissance 4 · `I` calculateur IP · `M` monde ouvert · `Échap` fermer
-- Grilles « bento », jauges en anneaux, halo qui suit le pointeur sur les cartes, carte de profil inclinable
+- Illustration réseau originale en SVG et navigation adaptée aux petits écrans
 - Projets illustrés : captures réelles de NetScan (`img/projets/`) et illustrations SVG faites main
 - Section active et progression de lecture dans la barre de navigation, heure de Paris en direct
 - Responsive : les fenêtres deviennent des panneaux plein écran sur mobile
