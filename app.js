@@ -1103,8 +1103,8 @@ const settingsApp = () => ({
       </div>
       <h4>Effets</h4>
       <div class="switch-row">
-        <div><b>Animations de fond</b><p>Maillage réseau, halos colorés et halo de souris.</p></div>
-        <div class="switch${document.body.classList.contains('no-fx') ? '' : ' on'}" id="sw-fx" role="switch" tabindex="0"></div>
+        <div><b>Animations et transitions</b><p>Décor de la ville, effets de fond et transitions du portfolio.</p></div>
+        <div class="switch${document.body.classList.contains('no-fx') ? '' : ' on'}" id="sw-fx" aria-label="Animations et transitions" aria-checked="${!document.body.classList.contains('no-fx')}" role="switch" tabindex="0"></div>
       </div>
       <h4>Raccourcis clavier</h4>
       <div style="font-family:var(--mono);font-size:.8rem;color:var(--text-dim);display:grid;gap:7px">
@@ -1122,6 +1122,7 @@ const settingsApp = () => ({
     const toggle = () => {
       const off = document.body.classList.toggle('no-fx');
       sw.classList.toggle('on', !off);
+      sw.setAttribute('aria-checked',String(!off));
       store.set('fx', !off);
       window.dispatchEvent(new Event('bkos:effects'));
     };
@@ -1250,7 +1251,7 @@ function loadMonde(){
   if(!mondeLoading) mondeLoading = new Promise((ok, ko) => {
     const s = document.createElement('script');
     s.type = 'module';
-    s.src = 'monde.js?v=11';
+    s.src = 'monde.js?v=12';
     s.onload = () => { if(window.BKWorld) ok(window.BKWorld); else { mondeLoading = null; s.remove(); ko(); } };
     s.onerror = () => { mondeLoading = null; s.parentNode && s.parentNode.removeChild(s); ko(); };
     document.head.appendChild(s);

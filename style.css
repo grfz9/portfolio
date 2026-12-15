@@ -1164,7 +1164,7 @@ body.in-world .win__dots .wd-min{display:none;}
   .wd-panel{max-height:75%;}
 }
 
-/* Île de Billal */
+/* Ville de Billal */
 .wd{--hud:#19273af5;--hud-b:#ffffff40;--hud-t:#fff8e6;}
 .wd-top{padding:16px 18px;gap:10px;background:linear-gradient(#14243966,transparent);}
 .wd-brand,.wd-prog,.wd-tool,.wd-goal,.wd-map,.wd-hint{border:2px solid #142035;box-shadow:inset 0 0 0 1px var(--hud-b),0 4px 0 #12243955;}
@@ -1227,7 +1227,7 @@ body.in-world .win__dots .wd-min{display:none;}
 .wd-atlas{cursor:pointer;}
 .wd-panel[data-kind=dialogue] [data-answer]{background:#fffaf0;border-style:dashed;}
 .wd-panel[data-kind=dialogue] .wd-place:focus-visible{outline:2px solid #984329;}
-/* Journal de l’île */
+/* Journal de la ville */
 .wd-panel[data-kind]:not([data-kind=dialogue]){
   --text:#27283b;--text-dim:#403342;--text-faint:#68504b;--c1:#934023;
   --surface-2:#eed6a1;--border:#b38a54;
@@ -1557,7 +1557,7 @@ body.in-world .win__dots .wd-min{display:none;}
 .out-arrow{display:inline-block;width:.68em;height:.68em;border-top:1.6px solid;border-right:1.6px solid;position:relative;}
 .out-arrow::after{content:"";position:absolute;top:0;right:0;width:135%;height:1.6px;background:currentColor;transform-origin:top right;transform:rotate(-45deg);}
 
-/* Premiers pas sur l’île */
+/* Premiers pas dans la ville */
 .wd .wd-panel[data-kind=intro]{width:min(510px,92%);max-height:92%;overflow:hidden;}
 .tour-art{position:relative;flex:none;border-bottom:3px solid #20233a;}
 .tour-art canvas{display:block;width:100%;image-rendering:pixelated;}
@@ -1574,3 +1574,57 @@ body.in-world .win__dots .wd-min{display:none;}
   .tour-copy + .journal-foot button{padding:10px 9px;font-size:13px;}
 }
 @media(max-height:500px){.tour-art{display:none;}.tour-copy{padding:10px 16px;font-size:14px;}}
+
+/* Le réseau de la ville */
+.wd{background:#101932;--hud:#111d39f5;--hud-b:#7fc7ed6b;}
+.wd-brand small,.wd-goal-t small{color:#87fff3;}
+.wd-prog i b{background:#63f2e3;}
+.wd-map,.wd-tool:focus-visible,.wd-tool:hover{border-color:#68d6e8;}
+.wd-go{background:#78f3e5;box-shadow:inset 0 -4px #31bcb6;}
+.lw-preview{background:#132441;}
+
+/* Entrée de la version classique et transitions de navigation */
+@keyframes classicRise{from{opacity:0;translate:0 18px;}}
+@keyframes rackIn{from{opacity:0;scale:.94;translate:0 18px;}}
+@keyframes panelIn{from{opacity:0;scale:.97;translate:0 -6px;}}
+@keyframes lineIn{from{scale:0 1;}}
+@keyframes cityIn{from{opacity:0;}}
+@media(prefers-reduced-motion:no-preference){
+  :root:not([data-start]) .classic:not(.no-fx,.in-world) .intro > *{
+    animation:classicRise .58s var(--ease) backwards;
+    animation-delay:var(--entry,0s);
+  }
+  .intro .hero-title{--entry:60ms;}
+  .intro .specialty{--entry:125ms;}
+  .intro .summary{--entry:185ms;}
+  .intro .intro-actions{--entry:240ms;}
+  :root:not([data-start]) .classic:not(.no-fx,.in-world) .rack{animation:rackIn .78s var(--ease) 105ms backwards;}
+  :root:not([data-start]) .classic:not(.no-fx,.in-world) .profile-strip{animation:classicRise .55s var(--ease) .32s backwards;}
+  .classic:not(.no-fx) .wd{animation:cityIn .3s ease-out;}
+  .classic:not(.no-fx) :is(.dock,.navlinks).is-open{animation:panelIn .21s var(--ease);transform-origin:top right;}
+  .classic:not(.no-fx) .navlinks a.active:after{animation:lineIn .33s var(--ease);transform-origin:left;}
+  .classic:not(.no-fx) .intro-actions :is(span,svg){transition:translate .24s var(--ease);}
+  .classic:not(.no-fx) .intro-actions a:is(:hover,:focus-visible) span{translate:0 3px;}
+  .classic:not(.no-fx) .intro-actions a:is(:hover,:focus-visible) svg{translate:2px -2px;}
+  .classic:not(.no-fx) .projects-grid.visible .phone{animation:classicRise .68s var(--ease) .14s backwards;}
+  .classic:not(.no-fx) .projects-grid.visible .phone-back{animation-delay:.26s;}
+  .classic:not(.no-fx) .proj-card .out-arrow{transition:translate .24s var(--ease);}
+  .classic:not(.no-fx) .proj-card:is(:hover,:focus-within) .proj-open .out-arrow{translate:3px -3px;}
+  .classic:not(.no-fx),.classic:not(.no-fx) .topbar{transition:background-color .32s ease,color .25s ease;}
+}
+.classic.no-fx :is(.reveal,.stagger > *){transition:none;opacity:1;transform:none;}
+
+/* Schéma logique accessible depuis le globe ou le plan */
+.wd-panel[data-kind=network]{--binding:#1f505e;--ribbon:#ffda8b;}
+.city-net{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:100px 12%;padding:18px;border-radius:12px;background-color:#12223c;background-image:radial-gradient(#40516d 1px,transparent 1px);background-size:16px 16px;}
+.city-net svg{position:absolute;width:100%;height:100%;fill:none;stroke-width:1.2;}
+.city-net span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#80f8e6;border:3px solid #0e1929;padding:9px 14px;border-radius:8px;font:800 14px var(--mono);}
+.city-net button{position:relative;background:#1a3051;color:white;border:2px solid var(--wire);padding:12px 4px;cursor:pointer;border-radius:8px;font:700 16px var(--sans);}
+.city-net button b{color:#fff;}
+.city-net small{display:block;color:var(--wire);font:600 14px var(--mono);margin-top:5px;}
+@media(max-width:480px){
+  .city-net{padding:10px;gap:78px 12px;}
+  .city-net button{font-size:12px;}
+  .city-net small{font-size:11px;}
+  .wd-panel[data-kind=list] .journal-foot button{font-size:12px;padding:10px 6px;}
+}

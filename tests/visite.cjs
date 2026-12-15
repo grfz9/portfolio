@@ -44,7 +44,7 @@ async function testJournal(page) {
   }
   assert.equal(pages.size, 14);
   await page.keyboard.press('Escape');
-  assert.equal(await page.locator('#wd-location').textContent(), 'Place de la Fontaine');
+  assert.equal(await page.locator('#wd-location').textContent(), 'Place du Réseau');
   assert.match(await page.locator('#wd-count').textContent(), /^0 lieu/);
   await page.reload();
   await page.waitForSelector('#wd-book');
@@ -106,7 +106,43 @@ async function testTouch(page) {
     await page.setViewportSize({width,height});
     const fits = await page.locator('#wd-panel .wd-p-body').evaluate(el => el.scrollWidth <= el.clientWidth + 1);
     assert.ok(fits, 'Débordement sur le plan à ' + width + ' px');
+    await page.tap('[data-network]');
+    assert.ok(await page.locator('.city-net').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    await page.tap('[data-map]');
   }
+}
+
+async function testCity(page) {
+  await page.goto(url);
+  await page.click('[data-gallery]');
+  await page.keyboard.down('ArrowUp');
+  await page.waitForSelector('#wd-enter:visible');
+  await page.keyboard.up('ArrowUp');
+  await page.keyboard.press('e');
+  const panel = page.locator('#wd-panel');
+  assert.equal(await panel.getAttribute('data-kind'),'network');
+  assert.equal(await panel.locator('.city-net button').count(),4);
+  assert.equal(await panel.locator('.city-net b').first().evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
+  await panel.locator('[data-map]').click();
+  await panel.locator('[data-network]').click();
+  await panel.locator('[data-go="projets"]').click();
+  await page.waitForSelector('.in-museum');
+  await page.waitForSelector('#wd-location:text-is("Atelier numérique")');
+  await page.click('#wd-classic');
+  const animation = () => page.locator('.rack').evaluate(el=>getComputedStyle(el).animationName);
+  assert.equal(await animation(),'rackIn');
+  await page.emulateMedia({ reducedMotion:'reduce' });
+  assert.equal(await animation(),'none');
+  await page.emulateMedia({ reducedMotion:'no-preference' });
+  await page.click('.tool-toggle');
+  await page.click('.dock [data-app="settings"]');
+  await page.click('#sw-fx');
+  assert.equal(await animation(),'none');
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await page.waitForSelector('#wd-classic');
+  await page.click('#wd-classic');
+  assert.equal(await animation(),'none');
 }
 
 async function run() {
@@ -114,6 +150,7 @@ async function run() {
   const errors = [];
   try {
     for (const [test,options] of [
+      [testCity,{viewport:{width:1280,height:800}}],
       [testJournal,{viewport:{width:1366,height:820}}],
       [testTouch,{viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'}]
     ]) {

@@ -30,7 +30,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jetbrains-mono-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 <script>
 /* choix de l'écran de départ, avant le premier affichage (pas de flash) :
    accueil au premier passage, sinon le dernier mode choisi.
@@ -68,7 +68,7 @@
     <div class="gate-choices">
       <button type="button" class="gate-choice gate-main" data-gate="monde">
         <span class="gate-ico" aria-hidden="true">🗺️</span>
-        <span class="gate-t"><b>Explorer le portfolio interactif</b><small>Parcourez mon île, discutez avec ses habitants et explorez les quatre bâtiments de mon portfolio.</small></span>
+        <span class="gate-t"><b>Explorer le portfolio interactif</b><small>Parcourez ma ville connectée, discutez avec ses habitants et explorez les quatre bâtiments de mon portfolio.</small></span>
         <span class="gate-arrow" aria-hidden="true">➜</span>
       </button>
       <button type="button" class="gate-choice" data-gate="classique">
@@ -110,7 +110,7 @@
     </div>
     <div class="nav-right">
       <button class="nav-village" type="button" data-app="monde">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg> Explorer l’île
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg> Voir la ville
       </button>
       <button class="tool-toggle" aria-controls="dock" aria-expanded="false" aria-label="Outils et applications" title="Outils et applications">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
@@ -492,7 +492,7 @@
       <div class="lw-body">
         <div class="lab-top"><div class="lab-ico" aria-hidden="true">🗺️</div><kbd class="lab-key">M</kbd></div>
         <h3>Portfolio interactif <span class="lw-new">nouveau</span></h3>
-        <p>Retrouvez mon profil, mes compétences, mes projets et mes expériences sur une île en pixel art. Les habitants vous guident dans les quatre bâtiments.</p>
+        <p>Retrouvez mon profil, mes compétences, mes projets et mes expériences dans une ville connectée en pixel art. Les habitants vous guident dans les quatre bâtiments.</p>
         <button class="lab-go lab-go-btn lab-stretch" type="button" data-app="monde">explorer <span>→</span></button>
       </div>
       <div class="lw-preview" aria-hidden="true"><canvas id="world-preview"></canvas></div>
@@ -590,6 +590,6 @@
   <button class="dock-item" data-cmdk>⌕<span class="tip">Rechercher · Ctrl K</span></button>
 </nav>
 
-<script src="app.js?v=11" defer></script>
+<script src="app.js?v=12" defer></script>
 </body>
 </html>
