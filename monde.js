@@ -1,5 +1,5 @@
-// BK/OS · Île de Billal — carte, interactions et visite guidée
-import { paintIsland, paintRoom, actor, furniture, building } from './ile.js?v=9';
+// BK/OS · Ville de Billal — carte, interactions et visite guidée
+import { paintIsland, paintRoom, actor, furniture, building, skyline, connections, packets } from './ile.js?v=12';
 
 const K = window.BKOS;
 
@@ -150,7 +150,7 @@ const EXHIBITS = [
 // ordre de la visite guidée : du plus important au moins important pour un recruteur
 const exhibitById = id => EXHIBITS.find(p => p.id === id);
 const PLACES = [
-  { id:'accueil', name:'Accueil & profil', tag:'Accueil', sub:'Profil, CV, langues et contact', room:'Maison de Billal', x:7,y:3,
+  { id:'accueil', name:'Accueil & profil', tag:'Accueil', sub:'Profil, CV, langues et contact', room:'Bureau de Billal', x:7,y:3,
     palette:['#e55840','#ff9670','#963847'], exhibits:['maison','cv','langues','poste'],
     guide:'Inès', line:'Besoin du CV de Billal ?', intro:'Le bureau de Billal est à gauche. À droite, tu trouveras son CV et de quoi lui écrire. Par quoi veux-tu commencer ?' },
   { id:'competences', name:'Compétences', tag:'Compétences', sub:'Systèmes, réseaux et certifications', room:'Salle réseau', x:25,y:3,
@@ -183,13 +183,13 @@ const guides=[
   ['#de7853','#9e4034','#53414c','#815953','#c88356','cap']
 ];
 const prompts=[
-  ['Où trouver le CV ?', 'Le CV est sur la pile de feuilles à droite, dans la maison. Tu peux le lire sur place ou télécharger le PDF.'],
+  ['Où trouver le CV ?', 'Le CV est sur la pile de feuilles à droite, à l’accueil. Tu peux le lire sur place ou télécharger le PDF.'],
   ['Par où commencer ?', 'Les baies de gauche donnent accès au terminal. Tape « help » pour découvrir les commandes du portfolio.'],
   ['C’est quoi, NetScan ?', 'Billal a créé une application qui transforme une photo de matériel réseau en schéma commenté. Regarde les deux écrans au fond à gauche.'],
   ['Son premier stage ?', 'C’était en 2019, dans un bureau d’études à Bobigny. Les plans en bas à gauche racontent cette première expérience.']
 ];
 const residents=[
-  ['Lina',16,13,'Bienvenue sur l’île !','Ici, c’est la place de la Fontaine. La maison au toit rouge, en haut à gauche, est celle de Billal. Tu peux y lire son profil, récupérer son CV ou lui écrire.'],
+  ['Lina',16,13,'Suis la ligne rouge !','Ici, c’est la place du Réseau. Suis la ligne rouge vers le bureau de Billal, en haut à gauche. Tu peux y lire son profil, récupérer son CV ou lui écrire.'],
   ['Sam',24,10,'Cap sur le réseau ?','Tu vois les antennes au nord-est ? Malik y présente les réseaux, les systèmes et les certifications de Billal.'],
   ['Mia',14,21,'Joue à l’atelier !','Les bornes de démo se trouvent dans l’atelier violet. Tu y trouveras aussi NetScan et le montage de PC.'],
   ['Yanis',24,21,'Par ici pour les stages !','Sous l’horloge, au sud-est, découvre les formations de Billal, son passage chez DHL et ses autres expériences.']
@@ -214,7 +214,7 @@ function build(){
   const g=new Uint8Array(W*H).fill(3);
   const at=(x,y)=>x<0||y<0||x>=W||y>=H?3:g[y*W+x];
   const set=(x,y,t)=>g[y*W+x]=t;
-  // 0 pelouse, 1 allée, 3 mer, 4 mur, 5 arbre, 6 fleurs, 7 lanterne, 8 banc
+  // 0 dalle, 1 rue, 3 vide, 4 mur, 5 arbre, 6 bac, 7 borne Wi-Fi, 8 banc
   for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
     const a=Math.abs(x-19),b=Math.abs(y-12);
     if(a+b>25||a===18&&b>4)continue;
@@ -225,7 +225,7 @@ function build(){
     if((a===5&&[4,5,8,15,16,19].includes(y))||(a===14&&[6,8,14,16,19].includes(y)))set(x,y,5);
     if((a===2&&[4,5,6,16,17,18,19].includes(y))||(a>=11&&a<=13&&[9,13,20].includes(y)))set(x,y,6);
     if((a===3&&[7,16,20].includes(y))||(a===7&&[9,20].includes(y)))set(x,y,7);
-    if(a===4&&[5,18].includes(y))set(x,y,8);
+    if(a===4&&[4,17].includes(y))set(x,y,8);
     if(a<=1&&y>=8&&y<=10)set(x,y,4);
   }
   PLACES.forEach(p=>{
@@ -233,8 +233,9 @@ function build(){
   });
   const off=document.createElement('canvas');
   off.width=W*T;off.height=H*T;
-  paintIsland(off.getContext('2d'),PLACES,at,rng(2027));
-  return cache={off,at};
+  const links=connections(PLACES),backdrop=skyline(rng(384));
+  paintIsland(off.getContext('2d'),PLACES,at,rng(2027),links,backdrop);
+  return cache={off,at,links,backdrop};
 }
 const walkable=(x,y)=>build().at(x,y)<3;
 
@@ -285,10 +286,10 @@ function open(){
   root.setAttribute('aria-label', 'Portfolio de Billal Kaamouchi, visite interactive');
   root.innerHTML = `
     <canvas class="wd-cv" tabindex="0" role="img"
-      aria-label="Un espace d’exposition en pixel art : chaque bâtiment présente une partie du parcours de Billal. Le plan permet de rejoindre chaque guide et d’accéder à toutes les fiches."></canvas>
+      aria-label="Une ville connectée en pixel art : chaque bâtiment présente une partie du parcours de Billal. Le plan permet de rejoindre chaque guide et d’accéder à toutes les fiches."></canvas>
     <header class="wd-top">
       <div class="wd-brand"><svg width="26" height="30" viewBox="0 0 24 24" fill="#ff7461" aria-hidden="true"><path d="M12 23C8 18 3 13 3 9a9 9 0 0 1 18 0c0 4-5 9-9 14"/><circle cx="12" cy="9" r="3.3" fill="#19273a"/></svg>
-        <div><small>Île de Billal</small><b id="wd-location"></b></div></div>
+        <div><small>Ville de Billal</small><b id="wd-location"></b></div></div>
       <div class="wd-prog" aria-live="polite"><span id="wd-count"></span><i aria-hidden="true"><b id="wd-progbar"></b></i></div>
       <nav class="wd-tools" aria-label="Menu de la visite">
         <button type="button" class="wd-tool" id="wd-places"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg><span id="wd-map-label">Plan</span></button>
@@ -308,7 +309,7 @@ function open(){
       <button type="button" class="wd-go" id="wd-go">Y aller <span aria-hidden="true">➜</span></button>
     </div>
     <button type="button" class="wd-enter" id="wd-enter" hidden></button>
-    <button class="wd-map" aria-label="Ouvrir le plan de l’île"><canvas class="wd-mini" width="390" height="250" aria-hidden="true"></canvas></button>
+    <button class="wd-map" aria-label="Ouvrir le plan de la ville"><canvas class="wd-mini" width="390" height="250" aria-hidden="true"></canvas></button>
     <div class="wd-hint">Clique sur un lieu ou une bulle · <kbd>↑↓←→</kbd> Marcher · <kbd>E</kbd> Interagir</div>
     <div class="wd-pad" aria-hidden="true">
       <button type="button" tabindex="-1" data-dir="up">↑</button><button type="button" tabindex="-1" data-dir="left">←</button>
@@ -341,11 +342,12 @@ function open(){
     cam: { x: 0, y: 0, zoom: 1 }, hits: [], raf: 0, last: 0,
     dpr: Math.min(2, window.devicePixelRatio || 1),
     touch: window.matchMedia('(pointer: coarse)').matches,
-    reduced: K.reduced(),
+    reduced: K.reduced() || document.body.classList.contains('no-fx'),
     inerted,
     cleanups: []
   };
   S.ctx = S.cv.getContext('2d');
+  S.sky=S.ctx.createPattern(world.backdrop,'repeat');
   resize();
   const ro = new ResizeObserver(resize);
   ro.observe(root);
@@ -362,7 +364,7 @@ function open(){
     store.set('ile.tuto',false);
     return showIntro();
   }
-  say('Bienvenue sur l’île de Billal. Sélectionnez une bulle pour parler ou un bâtiment pour le visiter.');
+  say('Bienvenue dans la ville de Billal. Sélectionnez une bulle pour parler ou un bâtiment pour le visiter.');
 }
 
 function savePosition(){
@@ -500,7 +502,7 @@ function showBook(place = S.room?.place || PLACES.find(p => !complete(p)) || PLA
   S.panel.style.setProperty('--ribbon',place.palette[1]);
   showPanel(`
     <header class="journal-cover">
-      <div><small>Île de Billal</small><h2 id="wd-p-title">Carnet de voyage</h2></div>
+      <div><small>Ville de Billal</small><h2 id="wd-p-title">Carnet de voyage</h2></div>
       <strong>${bookCount()} fiches</strong>
       <button class="wd-p-x" aria-label="Fermer le carnet">×</button>
     </header>
@@ -513,7 +515,7 @@ function showBook(place = S.room?.place || PLACES.find(p => !complete(p)) || PLA
       <div class="book-pages">${pages}</div>
     </div>
     <footer class="journal-foot">
-      <button data-map>Plan de l’île</button>
+      <button data-map>Plan de la ville</button>
       <button data-gallery>Retour au jeu</button>
     </footer>`, '[data-chapter][aria-pressed=true]');
   $$('.book-tabs canvas', S.panel).forEach((el,i) => {
@@ -665,17 +667,18 @@ function talk(n,answer=false){
   S.panel.dataset.kind='dialogue';
   const choices=indoor?S.room.stations.map(s=>`<button class="wd-place" data-exhibit="${s.id}">${esc(s.name)} ${S.opened.has(s.id)?'✓':'→'}</button>`).join(''):
     `<button class="wd-place" data-walk="${p.id}">Aller à ${p.tag} →</button>`;
-  showPanel(`${head('<canvas width="68" height="70"></canvas>',indoor?p.room:'Habitant de l’île',n.name)}
+  showPanel(`${head('<canvas width="68" height="70"></canvas>',indoor?p.room:'Habitant de la ville',n.name)}
     <div class="wd-p-body"><p class="wd-speech">${esc(answer?reply:indoor?p.intro:n.story)}</p>
     <div class="wd-places">${choices}
     <button class="wd-place" data-answer="${answer?'back':'ask'}">${answer?'Revenir au dialogue':question}</button></div></div>
-    <footer class="wd-p-foot"><button class="wd-link" data-map>Plan de l’île</button>
+    <footer class="wd-p-foot"><button class="wd-link" data-map>Plan de la ville</button>
     <button class="btn btn-primary btn-mini" data-back>Merci !</button></footer>`);
   actor($('canvas',S.panel).getContext('2d'),34,63,n.style);
 }
 function interact(o){
   if(!o)return;
   S.route=null;S.keys.clear();
+  if(o===hub)return showNetwork();
   if(o.story)return talk(o);
   if(!S.room)return openPlace(o);
   if(o.id==='exit')return leaveRoom();
@@ -724,12 +727,12 @@ function journalHeader(kicker,title){
 function showIntro(step=0){
   const touch=S.touch;
   const steps=[
-    ['Bienvenue sur l’île !', 'Ton personnage porte une <b>casquette rouge</b>. Tu pars de la place de la Fontaine.',
+    ['Bienvenue en ville !', 'Ton personnage porte une <b>casquette rouge</b>. Sélectionne le globe pour voir comment les quatre bâtiments sont reliés.',
       touch?'Touche le sol pour marcher ou utilise les flèches à l’écran.':'Clique sur le sol pour marcher ou utilise les flèches du clavier, ZQSD ou WASD.'],
-    ['Parle et explore', 'Lina connaît bien l’île. '+(touch?'Touche sa bulle pour lui parler.':'Clique sur sa bulle ou approche-toi et appuie sur <kbd>E</kbd>.'),
+    ['Parle et explore', 'Lina connaît bien la ville. '+(touch?'Touche sa bulle pour lui parler.':'Clique sur sa bulle ou approche-toi et appuie sur <kbd>E</kbd>.'),
       touch?'Touche un bâtiment pour y entrer, puis un objet marqué de crochets dorés pour lire sa fiche.':'Clique sur un bâtiment pour y entrer. Près d’un objet marqué de crochets dorés, appuie sur <kbd>E</kbd> pour lire sa fiche.'],
     ['À toi de jouer !', 'Le <b>Plan</b>'+(touch?'':' <kbd>M</kbd>')+' te guide vers les quatre bâtiments. Le <b>Carnet</b>'+(touch?'':' <kbd>J</kbd>')+' garde la trace des 14 fiches que tu découvres.',
-      'Pour commencer, rejoins la maison au toit rouge en haut à gauche. Tu y trouveras le profil et le CV de Billal.']
+      'Pour commencer, rejoins la tour rouge en haut à gauche. Tu y trouveras le profil et le CV de Billal.']
   ];
   const [title,lead,tip]=steps[step];
   S.panel.dataset.kind='intro';
@@ -762,17 +765,40 @@ function showIntro(step=0){
 
 function showTutorial(){
   S.panel.dataset.kind='help';
-  showPanel(`${journalHeader('Île de Billal','Comment explorer ?')}
+  showPanel(`${journalHeader('Ville de Billal','Comment explorer ?')}
     <div class="wd-p-body" tabindex="0">
       <div class="journal-actions"><button data-intro="0">Revoir le tutoriel</button></div><p>Ton personnage porte une casquette rouge. Sur le plan, suis le point rouge.</p>
       <p><b>Marcher</b> — Touche le sol ou utilise les flèches, ZQSD ou WASD.</p>
       <p><b>Discuter</b> — Sélectionne une bulle ou approche-toi et appuie sur <kbd>E</kbd> ou <kbd>Entrée</kbd>.</p>
       <p><b>Explorer</b> — Touche un bâtiment, puis un objet dans la salle. Les crochets dorés indiquent ce que tu peux examiner avec <kbd>E</kbd>.</p>
       <p><b>Carnet</b> — <kbd>J</kbd> ouvre le sommaire. Utilise ← et → ou glisse le doigt sur le texte pour changer de page. Une coche indique les fiches déjà vues.</p>
+      <p><b>Réseau</b> — Sélectionne le globe lumineux au centre pour afficher les connexions de la ville.</p>
       <p><b>Se repérer</b> — <kbd>M</kbd> ouvre le plan. Choisis une destination pour y entrer immédiatement ou suis le chemin à pied.</p>
       <p><kbd>Échap</kbd> ferme une fiche ou quitte un bâtiment.</p>
-    </div><footer class="journal-foot"><button data-map>Plan de l’île</button><button data-gallery>Reprendre</button></footer>`,'.wd-p-body');
+    </div><footer class="journal-foot"><button data-map>Plan de la ville</button><button data-gallery>Reprendre</button></footer>`,'.wd-p-body');
 }
+
+const hub={x:624,y:268};
+function showNetwork(){
+  S.panel.dataset.kind='network';
+  const nodes=PLACES.map((p,i)=>`
+    <button data-go="${p.id}" style="--wire:${p.palette[1]}">
+      <b>${p.tag}</b><small>192.168.1.${(i+1)*10}</small>
+    </button>`).join('');
+  showPanel(`${journalHeader('Place du Réseau','Le réseau de la ville')}
+    <div class="wd-p-body">
+      <div class="city-net">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          ${PLACES.map((p,i)=>`<path d="M${i%2?75:25} ${i<2?20:80} V50 H50" stroke="${p.palette[1]}" />`).join('')}
+        </svg>
+        <span>Commutateur</span>
+        ${nodes}
+      </div>
+      <p>Dans ce réseau en étoile, le commutateur relie les quatre bâtiments. Chaque adresse IP fictive représente un ordinateur du quartier. Choisis un bâtiment pour le visiter.</p>
+    </div>
+    <footer class="journal-foot"><button data-map>Plan</button><button data-gallery>Reprendre</button></footer>`,'[data-go]');
+}
+
 
 function showList(){
   const target = nextPlace() || PLACES[0];
@@ -785,7 +811,7 @@ function showList(){
     <button class="atlas-walk" data-walk="${p.id}" aria-label="À pied · ${p.tag}">À pied</button>
     </li>`).join('');
   S.panel.dataset.kind='list';
-  showPanel(`${journalHeader('Plan de l’île',locationName())}
+  showPanel(`${journalHeader('Plan de la ville',locationName())}
     <div class="wd-p-body">
       <div class="atlas-layout">
         <div>
@@ -794,9 +820,10 @@ function showList(){
         </div>
         <ul class="wd-places">${items}</ul>
       </div>
-      <p>Choisis un bâtiment pour y entrer ou « À pied » pour suivre le chemin.</p>
+      <p>Chaque ligne rejoint un bâtiment. Sélectionne son nom pour entrer ou « À pied » pour suivre les pointillés.</p>
     </div>
     <footer class="journal-foot">
+      <button data-network>Réseau</button>
       <button data-book>Carnet</button>
       <button data-gallery>Reprendre</button>
     </footer>`,`[data-go="${target.id}"]`);
@@ -813,7 +840,7 @@ function previewRoute(p){
 
 function showEnd(){
   S.panel.dataset.kind='end';
-  showPanel(`${journalHeader('Île de Billal','Les quatre lieux sont visités !')}
+  showPanel(`${journalHeader('Ville de Billal','Les quatre lieux sont visités !')}
     <div class="wd-p-body">
       <p>Tu as consulté ${S.opened.size} des ${EXHIBITS.length} fiches. ${S.opened.size===EXHIBITS.length?'Ton carnet est complet !':'Tu peux retrouver les autres dans ton carnet.'}</p>
       <div class="journal-actions">
@@ -900,6 +927,7 @@ function wireUI(){
       return showExhibit(exhibitById(b.dataset.exhibit));
     }
     if(b.dataset.answer)return talk(S.speaker,b.dataset.answer==='ask');
+    if(b.hasAttribute('data-network'))return showNetwork();
     if(b.hasAttribute('data-map'))return showList();
     if(b.dataset.walk){
       closePanel();
@@ -989,11 +1017,13 @@ function wireUI(){
   on(window, 'keyup', (e) => { if(DIRS[e.code]) S.keys.delete(DIRS[e.code]); });
   on(window, 'blur', () => S.keys.clear());
   on(window, 'pagehide', savePosition);
-  on(window.matchMedia('(prefers-reduced-motion: reduce)'), 'change', e => {
-    S.reduced=e.matches;
+  function updateMotion(){
+    S.reduced=K.reduced() || document.body.classList.contains('no-fx');
     S.repaint=true;
     if(S.reduced)S.residents.forEach(n=>{n.moving=false;});
-  });
+  }
+  on(window.matchMedia('(prefers-reduced-motion: reduce)'), 'change', updateMotion);
+  on(window,'bkos:effects',updateMotion);
   on(document.fonts,'loadingdone',()=>{S.repaint=true;});
 
 
@@ -1007,6 +1037,7 @@ function wireUI(){
     const wx=x/S.cam.zoom+S.cam.x,wy=y/S.cam.zoom+S.cam.y;
     const label=[...S.hits].reverse().find(h=>x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h)?.n;
     if(S.room)return label?roomClick(label.x,label.y):roomClick(wx,wy);
+    if(label===hub || (!label && Math.abs(wx-hub.x)<52 && Math.abs(wy-hub.y)<78))return showNetwork();
     const npc=S.residents.find(n=>Math.abs(wx-n.x)<25&&wy>=n.y-55&&wy<n.y+8);
     const hit=label||npc||PLACES.find(p=>Math.abs(wx-p.ix)<124&&wy>=p.y*T&&wy<=p.iy);
     if(hit)return walkTo(hit);
@@ -1099,6 +1130,7 @@ function nearby(){
   if(S.panelOpen||S.route)return null;
   if(S.room)return roomNear();
   const {x,y}=S.player;
+  if(Math.abs(x-hub.x)<82 && Math.abs(y-hub.y)<117)return hub;
   return S.residents.find(n=>Math.hypot(n.x-x,n.y-y)<61) ||
     PLACES.find(p=>Math.abs(p.ix-x)<48&&Math.abs(p.iy-y)<44) || null;
 }
@@ -1109,7 +1141,7 @@ function promptInteraction(){
   S.near=target;
   S.enter.hidden=!target;
   if(!target)return;
-  const action=target.style?'Parler à '+target.name:target.id==='exit'?'Sortir':
+  const action=target===hub?'Voir le réseau':target.style?'Parler à '+target.name:target.id==='exit'?'Sortir':
     (S.room?'Voir · ':'Entrer · ')+target.name;
   S.enter.textContent=action+(S.touch?'':' · E');
   say(action);
@@ -1238,7 +1270,7 @@ function roomLine(n,t){
     const i=PLACES.indexOf(n.place);
     if(complete(n.place))return ['Un mot pour Billal ?', 'Bien joué !', 'Quelle démo as-tu préférée ?', 'Un beau parcours, hein ?'][i];
     if(S.seen.has(n.place.id))return ['Tu as vu le CV ?', 'Essaie le terminal !', 'Alors, ce labo ?', 'Tu as trouvé les plans ?'][i];
-    if(t%12000>7200)return ['La maison rouge, là-haut !', 'Suis les antennes !', 'Les bornes sont à gauche.', 'Repère la grande horloge.'][i];
+    if(t%12000>7200)return ['La tour rouge, là-haut !', 'Suis les antennes !', 'Les bornes sont à gauche.', 'Repère la grande horloge.'][i];
     return n.line;
   }
   if(complete(S.room.place))return 'Tu as vu toutes mes fiches !';
@@ -1296,11 +1328,11 @@ function locationName(){
   const {x,y}=S.player;
   const closest=PLACES.find(p=>Math.abs(p.ix-x)<200&&y>=p.y*T-32&&y<p.iy+70);
   if(closest)return 'Devant · '+closest.tag;
-  if(y<216)return 'Jardin nord';
-  if(y>654)return 'Quai sud';
-  if(x<465)return 'Allée ouest';
-  if(x>783)return 'Allée est';
-  return y>490?'Promenade sud':'Place de la Fontaine';
+  if(y<216)return 'Terrasse nord';
+  if(y>654)return 'Boulevard sud';
+  if(x<465)return 'Avenue ouest';
+  if(x>783)return 'Avenue est';
+  return y>490?'Avenue centrale':'Place du Réseau';
 }
 function render(time){
   camera();
@@ -1315,7 +1347,7 @@ function render(time){
   }
   c.setTransform(dpr,0,0,dpr,0,0);
   c.imageSmoothingEnabled=false;
-  c.fillStyle=room?'#132336':'#268eac';c.fillRect(0,0,view.w,view.h);
+  c.fillStyle=room?'#132336':'#101932';c.fillRect(0,0,view.w,view.h);
   c.save();
   c.scale(cam.zoom,cam.zoom);c.translate(-cam.x,-cam.y);
   if(room){
@@ -1332,21 +1364,10 @@ function render(time){
       }
     }
   }else{
-    for(let y=Math.floor(cam.y/24)*24;y<cam.y+view.h/cam.zoom;y+=24){
-      for(let x=Math.floor(cam.x/100)*100;x<cam.x+view.w/cam.zoom;x+=100){
-        const offset=Math.sin(y*12+x)*32+Math.sin(y+t/1200)*6;
-        c.fillStyle='#72dfe1';c.fillRect(x+offset,y,19,3);
-        c.fillStyle='#227f9e';c.fillRect(x+offset+24,y+5,28,4);
-      }
-    }
+    c.fillStyle=S.sky;
+    c.fillRect(cam.x,cam.y,view.w/cam.zoom+1,view.h/cam.zoom+1);
     c.drawImage(world.off,0,0);
-    for(let i=0;i<10;i++){
-      c.fillStyle='#edffff';c.fillRect(624+Math.sin(i*17)*32,242+((t/19+i*7)%69),3,5);
-    }
-    for(let i=0;i<32;i++){
-      c.fillStyle=i%2?'#fff7b2':'#ffb79b';
-      c.fillRect((i*313+t/46)%1210,60+(i*113+t/80)%658+Math.sin(t/570+i)*8,5,3);
-    }
+    packets(c,world.links,t);
   }
   if(route){
     for(let i=route.i;i<route.pts.length;i++){
@@ -1357,7 +1378,8 @@ function render(time){
   }
   const focus=route?.place||S.near;
   if(focus && !S.panelOpen){
-    if(focus.style)highlight(c,focus.x,focus.y-23,48,54,t);
+    if(focus===hub)highlight(c,hub.x,hub.y,105,154,t);
+    else if(focus.style)highlight(c,focus.x,focus.y-23,48,54,t);
     else if(!room)highlight(c,focus.ix,focus.iy-49,65,66,t);
     else if(focus.id==='exit')highlight(c,384,549,127,39,t);
     else highlight(c,focus.x,focus.y-26,focus.w+12,115,t);
@@ -1380,6 +1402,10 @@ function render(time){
       const [x,y]=screen(p.ix,p.doorY*T-174);
       if(y > -130*cam.zoom && y<view.h-58)
         S.hits.push({...badge(x,Math.max(view.w<760?86:104,y),p.tag,p),n:p});
+    }
+    const [hx,hy]=screen(hub.x,158);
+    if(!S.panelOpen&&hx>52&&hx<view.w-52&&hy>122&&hy<view.h-80){
+      S.hits.push({...badge(hx,hy,'Réseau',null,hub),n:hub});
     }
     if(!S.panelOpen&&S.mini.offsetWidth&&(!S.mapPos||Math.hypot(player.x-S.mapPos.x,player.y-S.mapPos.y)>3)){
       mapOn(S.mini);S.mapPos={x:player.x,y:player.y};

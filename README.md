@@ -11,18 +11,18 @@ Le lien `?classique` ouvre directement la présentation de Billal et ses quatre 
 Le bouton en forme de grille dans la barre de navigation donne accès aux outils.
 Les fiches et les démos s’ouvrent dans des fenêtres déplaçables et redimensionnables.
 
-## L’île de Billal
+## La ville de Billal
 
-La visite en pixel art démarre sur la place de la Fontaine. Le bouton **Plan** (M) situe le personnage avec un point rouge. Choisissez un bâtiment pour y entrer immédiatement ou **À pied** pour suivre le chemin indiqué. **Y aller** lance une marche guidée jusqu’au prochain lieu.
+La visite en pixel art démarre sur la place du Réseau. Le globe lumineux et le bouton **Réseau** du plan ouvrent un schéma en étoile. Les quatre adresses IP sont fictives. Les paquets lumineux suivent la couleur de leur bâtiment. Le bouton **Plan** (M) situe le personnage avec un point rouge. Choisissez un bâtiment pour y entrer immédiatement ou **À pied** pour suivre le chemin indiqué. **Y aller** lance une marche guidée jusqu’au prochain lieu.
 
-- La maison de Billal regroupe le profil, le CV, les langues et le contact.
+- Le bureau de Billal regroupe le profil, le CV, les langues et le contact.
 - La salle réseau présente les compétences et les certifications Cisco.
 - L’atelier numérique rassemble NetScan, le montage PC, le développement et les démos.
 - La galerie du parcours présente les formations et les expériences professionnelles.
 
 Pour marcher, utilisez les flèches, ZQSD, WASD, la croix tactile ou choisissez un point au sol. Cliquez sur une bulle pour discuter avec un habitant ou sur un objet pour ouvrir sa fiche. Au clavier, approchez-vous puis appuyez sur **E** ou **Entrée**. **Échap** ferme la fiche ou quitte le bâtiment.
 
-**Carnet** (J) donne accès aux quatorze fiches depuis n’importe où sur l’île. Utilisez les flèches gauche et droite ou balayez le texte sur écran tactile pour feuilleter le journal. Chaque guide propose aussi les fiches de sa salle et explique les termes techniques dans son onglet.
+**Carnet** (J) donne accès aux quatorze fiches depuis n’importe où dans la ville. Utilisez les flèches gauche et droite ou balayez le texte sur écran tactile pour feuilleter le journal. Chaque guide propose aussi les fiches de sa salle et explique les termes techniques dans son onglet.
 
 Les coches indiquent les fiches consultées. La fiche de l’IUT figure dans deux salles et compte une seule fois dans le carnet. Le navigateur enregistre les fiches consultées, les bâtiments visités et la position extérieure à la fermeture de la visite. Avec la préférence de réduction des animations, les déplacements automatiques sont instantanés.
 
@@ -42,7 +42,7 @@ Le test parcourt les quatorze fiches, vérifie la sauvegarde, le retour depuis l
 | 🖧 Calculateur IP / CIDR | Adresse réseau, broadcast, masque générique, plage d'hôtes, classe et type d'adresse |
 | ♟️ Puissance 4 | Portage web du projet Java, avec une IA minimax à élagage alpha-bêta en 3 niveaux |
 | 👾 Space Invaders | Jeu canvas, clavier ou tactile |
-| 🗺️ Île de Billal | Quatre bâtiments, huit personnages et quatorze fiches |
+| 🗺️ Ville de Billal | Quatre bâtiments, huit personnages et quatorze fiches |
 | 📄 CV · ✉️ Contact · ◐ Thèmes | Lecteur PDF intégré, formulaire mailto, et 6 thèmes de couleurs |
 
 ## Fonctionnalités
